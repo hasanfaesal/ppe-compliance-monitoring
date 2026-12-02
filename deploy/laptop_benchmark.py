@@ -7,8 +7,10 @@ import argparse, json, os, socket, subprocess, sys, urllib.request
 from pathlib import Path
 URL = "https://upload.wikimedia.org/wikipedia/commons/a/ab/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_21.webm"
 ap = argparse.ArgumentParser(); ap.add_argument("--video", default=None); ap.add_argument("--frames", type=int, default=450)
+ap.add_argument("--start", type=float, default=None, help="seconds into the clip (default 240 for the downloaded clip, 0 for --video)")
 a = ap.parse_args(); root = Path(__file__).resolve().parents[1]; os.chdir(root)
 vid = a.video
+start = a.start if a.start is not None else (0 if a.video else 240)
 if not vid:
     vid = "data/bf21.webm"
     if not os.path.exists(vid):
@@ -36,7 +38,7 @@ if gpu: runs.insert(2, ("ov_fp16_igpu_640", "openvino", only("fp16_openvino_mode
 rows = []
 for name, be, e, sz, dev in runs:
     o = out / f"{host}_{name}"; print(f"== {name}", flush=True)
-    r = subprocess.run([sys.executable, "deploy/bench_device.py", "--video", vid, "--start", "240", "--frames", str(a.frames),
+    r = subprocess.run([sys.executable, "deploy/bench_device.py", "--video", vid, "--start", str(start), "--frames", str(a.frames),
                         "--backend", be, "--exp", e, "--imgsz", str(sz), "--device", dev, "--out", str(o)], capture_output=True, text=True)
     if r.returncode or not Path(str(o) + ".json").exists(): print("  failed:", r.stderr[-400:]); rows.append(f"| {name} | failed | | | | |"); continue
     j = json.load(open(str(o) + ".json")); m = j["ms_per_frame"]

@@ -222,9 +222,7 @@ The intended site machine is a laptop with an Intel Core i5 of the 6th generatio
 To close this gap, \texttt{deploy/laptop\_benchmark.bat} (Windows) and \texttt{laptop\_benchmark.sh} (Linux) run the complete
 measurement with one command. They (i) create an isolated virtual environment with the pinned CPU packages, (ii) download the
 1080p test clip, (iii) print the CPU, core count, RAM and the OpenVINO device list, and (iv) run the end-to-end pipeline of
-Section~\ref{sec:deploy} for 300 frames in each configuration: OpenVINO INT8, FP16 and FP32 on the CPU; OpenVINO INT8/FP16 on the
-iGPU (\texttt{intel:gpu}) if present; ONNX Runtime FP32 with 2 and 4 threads; and INT8 with \texttt{--stride 2}. Each run writes a
-JSON file, and the script collects them into one Markdown summary with fps, p50/p95 latency, per-stage time and peak memory.
+Section~\ref{sec:deploy} for 450 frames in each configuration: OpenVINO INT8 and FP16 on the CPU at 640\,px; OpenVINO FP16 on the iGPU (\texttt{intel:gpu}) if present; the ONNX Runtime FP32 fallback; and OpenVINO INT8 at 960\,px. Each run writes a JSON file, and the script collects them into one Markdown summary with fps, p50/p95 latency, per-stage time and peak memory.
 
 \textbf{Expected result (projection, not a measurement).} On the remote PC the pipeline reached \fpsTwo\,fps with 2 vCPUs.
 A 6th-generation i5 has a lower clock and no AVX-512/VNNI, which INT8 inference benefits from, so we expect roughly 10--15\,fps on its

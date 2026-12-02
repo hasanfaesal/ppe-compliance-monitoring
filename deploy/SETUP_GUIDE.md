@@ -13,7 +13,7 @@ This guide installs the PPE compliance monitor on one site PC or laptop. Nothing
 2. Unzip the repository, then unzip `weights_export_openvino_onnx.zip` into `weights/` so that `weights/export/` exists.
 3. Double-click `deploy\laptop_benchmark.bat`. On Linux, run `bash deploy/laptop_benchmark.sh`.
    - The first run creates `.venv-deploy`, installs the pinned CPU packages (about 1 GB of download) and downloads a 1080p test clip.
-   - It then measures OpenVINO INT8/FP16/FP32 on the CPU, OpenVINO on the Intel iGPU and the ONNX Runtime fallback.
+   - It then measures OpenVINO INT8/FP16 on the CPU, OpenVINO FP16 on the Intel iGPU (if present), the ONNX Runtime fallback and INT8 at 960 px.
 4. Open `results/laptop/<computer>_summary.md`.
    - Continue only if one configuration shows **>= 10 fps**.
    - If none does, use `--stride 2` (process every second frame).

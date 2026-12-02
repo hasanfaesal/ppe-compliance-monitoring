@@ -76,6 +76,7 @@ def main():
         if not ok: break
         tdec += td; s = time.perf_counter(); p.step(frame, n); lat.append(td + time.perf_counter() - s); n += 1
     T = time.perf_counter() - T0; stop[0] = True; time.sleep(0.6)
+    if n == 0: sys.exit(f"no frames read from {a.video} at --start {a.start}s (clip too short?)")
     ms = {"decode": 1000 * tdec / n, **{k: 1000 * v / n for k, v in p.t.items()}}
     res = {"machine": machine(), "model": model, "backend": "OpenVINO" if tag.endswith("openvino_model") else "ONNX Runtime",
            "precision": tag.split("_")[0].upper(), "device": dev, "imgsz": a.imgsz, "video": f"{W}x{H} @ {fps:.2f} fps",
