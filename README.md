@@ -5,6 +5,9 @@ Real-time helmet / hi-vis vest compliance on construction-site CCTV:
 
 Team: **Hasan Faisal (01-136232-017)**, **Ammar Ali (01-136232-033)** — BS(AI)-7A, Bahria University Islamabad, Fall 2026.
 
+
+Repository: https://github.com/hasanfaesal/ppe-compliance-monitoring. Weights, ONNX/OpenVINO exports, the labelled site frames and the demo video are attached to the [Releases page](https://github.com/hasanfaesal/ppe-compliance-monitoring/releases) (not in git).
+
 ## Results (held-out test sets, NVIDIA L4, imgsz 640, seed 0)
 | Model | Test set | mAP@0.5 | mAP@0.5:0.95 | R person | R helmet | R no_helmet | R vest | R no_vest | fps L4 (FP16) | Params |
 |---|---|---|---|---|---|---|---|---|---|---|
