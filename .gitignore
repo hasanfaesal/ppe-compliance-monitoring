@@ -17,3 +17,10 @@ weights/
 site_store*/
 results/laptop/
 .venv-deploy/
+*.zip
+*.tgz
+*.bin
+*_openvino_model/
+kaggle.json
+.env
+*.tmp
