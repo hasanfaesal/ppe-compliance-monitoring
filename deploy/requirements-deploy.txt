@@ -1,0 +1,13 @@
+# CPU-only deployment stack (pinned; tested on the remote PC with Python 3.13). Install torch from the CPU index:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 torchvision==0.29.2
+ultralytics==8.3.253
+openvino==2026.5.0
+onnxruntime==1.32.0
+opencv-python==5.1.0.95
+numpy==2.5.4
+lap==0.5.14
+psutil==7.2.2
+scipy==1.18.1
+# optional: alert-time head check (--verify)
+open_clip_torch==4.2.2
+timm==1.0.31

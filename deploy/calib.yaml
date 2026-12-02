@@ -1,0 +1,6 @@
+# INT8 calibration + validation for deployment (set 'path' to your datasets folder)
+path: ../d2/datasets  # absolute path recommended
+train: public/val/images
+val: [public/val/images, local/val/images]
+test: [public/test/images, local/test/images]
+names: [person, helmet, no_helmet, vest, no_vest]

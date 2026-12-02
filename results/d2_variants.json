@@ -1,0 +1,572 @@
+{
+ "PyTorch FP32 @640": {
+  "weights": "weights/yolo11s_ppe.pt",
+  "imgsz": 640,
+  "combined": {
+   "mAP50": 0.8656,
+   "mAP50_95": 0.5294,
+   "R_maxF1": {
+    "person": 0.851,
+    "helmet": 0.853,
+    "no_helmet": 0.823,
+    "vest": 0.792,
+    "no_vest": 0.799
+   },
+   "R_at_0.25": {
+    "person": 0.872,
+    "helmet": 0.88,
+    "no_helmet": 0.823,
+    "vest": 0.823,
+    "no_vest": 0.849
+   }
+  },
+  "public": {
+   "mAP50": 0.8959,
+   "mAP50_95": 0.5463,
+   "R_maxF1": {
+    "person": 0.946,
+    "helmet": 0.906,
+    "no_helmet": 0.823,
+    "vest": 0.886,
+    "no_vest": 0.799
+   },
+   "R_at_0.25": {
+    "person": 0.96,
+    "helmet": 0.937,
+    "no_helmet": 0.823,
+    "vest": 0.935,
+    "no_vest": 0.849
+   }
+  },
+  "local": {
+   "mAP50": 0.7853,
+   "mAP50_95": 0.5333,
+   "R_maxF1": {
+    "person": 0.656,
+    "helmet": 0.682,
+    "vest": 0.68
+   },
+   "R_at_0.25": {
+    "person": 0.669,
+    "helmet": 0.699,
+    "vest": 0.688
+   }
+  },
+  "ms_inference": 39.57,
+  "ms_total": 43.04,
+  "size_mb": 18.3
+ },
+ "ONNX Runtime FP32 @640": {
+  "weights": "weights/export/yolo11s_ppe_640_fp32.onnx",
+  "imgsz": 640,
+  "combined": {
+   "mAP50": 0.8612,
+   "mAP50_95": 0.5272,
+   "R_maxF1": {
+    "person": 0.862,
+    "helmet": 0.841,
+    "no_helmet": 0.803,
+    "vest": 0.798,
+    "no_vest": 0.777
+   },
+   "R_at_0.25": {
+    "person": 0.875,
+    "helmet": 0.866,
+    "no_helmet": 0.823,
+    "vest": 0.815,
+    "no_vest": 0.82
+   }
+  },
+  "public": {
+   "mAP50": 0.8902,
+   "mAP50_95": 0.543,
+   "R_maxF1": {
+    "person": 0.953,
+    "helmet": 0.894,
+    "no_helmet": 0.804,
+    "vest": 0.903,
+    "no_vest": 0.777
+   },
+   "R_at_0.25": {
+    "person": 0.96,
+    "helmet": 0.923,
+    "no_helmet": 0.823,
+    "vest": 0.922,
+    "no_vest": 0.82
+   }
+  },
+  "local": {
+   "mAP50": 0.7863,
+   "mAP50_95": 0.5335,
+   "R_maxF1": {
+    "person": 0.661,
+    "helmet": 0.669,
+    "vest": 0.674
+   },
+   "R_at_0.25": {
+    "person": 0.677,
+    "helmet": 0.686,
+    "vest": 0.68
+   }
+  },
+  "ms_inference": 50.31,
+  "ms_total": 73.12,
+  "size_mb": 36.2
+ },
+ "OpenVINO FP32 @640": {
+  "weights": "weights/export/yolo11s_ppe_640_fp32_openvino_model",
+  "imgsz": 640,
+  "combined": {
+   "mAP50": 0.86,
+   "mAP50_95": 0.5251,
+   "R_maxF1": {
+    "person": 0.858,
+    "helmet": 0.841,
+    "no_helmet": 0.803,
+    "vest": 0.796,
+    "no_vest": 0.777
+   },
+   "R_at_0.25": {
+    "person": 0.875,
+    "helmet": 0.872,
+    "no_helmet": 0.806,
+    "vest": 0.819,
+    "no_vest": 0.813
+   }
+  },
+  "public": {
+   "mAP50": 0.8841,
+   "mAP50_95": 0.5416,
+   "R_maxF1": {
+    "person": 0.953,
+    "helmet": 0.894,
+    "no_helmet": 0.787,
+    "vest": 0.902,
+    "no_vest": 0.77
+   },
+   "R_at_0.25": {
+    "person": 0.957,
+    "helmet": 0.927,
+    "no_helmet": 0.806,
+    "vest": 0.922,
+    "no_vest": 0.82
+   }
+  },
+  "local": {
+   "mAP50": 0.7842,
+   "mAP50_95": 0.5312,
+   "R_maxF1": {
+    "person": 0.651,
+    "helmet": 0.672,
+    "vest": 0.674
+   },
+   "R_at_0.25": {
+    "person": 0.678,
+    "helmet": 0.694,
+    "vest": 0.685
+   }
+  },
+  "ms_inference": 20.38,
+  "ms_total": 23.01,
+  "size_mb": 36.3
+ },
+ "OpenVINO FP16 @640": {
+  "weights": "weights/export/yolo11s_ppe_640_fp16_openvino_model",
+  "imgsz": 640,
+  "combined": {
+   "mAP50": 0.8623,
+   "mAP50_95": 0.5266,
+   "R_maxF1": {
+    "person": 0.862,
+    "helmet": 0.843,
+    "no_helmet": 0.805,
+    "vest": 0.798,
+    "no_vest": 0.77
+   },
+   "R_at_0.25": {
+    "person": 0.875,
+    "helmet": 0.873,
+    "no_helmet": 0.823,
+    "vest": 0.817,
+    "no_vest": 0.82
+   }
+  },
+  "public": {
+   "mAP50": 0.889,
+   "mAP50_95": 0.5409,
+   "R_maxF1": {
+    "person": 0.951,
+    "helmet": 0.891,
+    "no_helmet": 0.806,
+    "vest": 0.904,
+    "no_vest": 0.784
+   },
+   "R_at_0.25": {
+    "person": 0.96,
+    "helmet": 0.927,
+    "no_helmet": 0.823,
+    "vest": 0.926,
+    "no_vest": 0.82
+   }
+  },
+  "local": {
+   "mAP50": 0.7903,
+   "mAP50_95": 0.5354,
+   "R_maxF1": {
+    "person": 0.661,
+    "helmet": 0.678,
+    "vest": 0.673
+   },
+   "R_at_0.25": {
+    "person": 0.68,
+    "helmet": 0.702,
+    "vest": 0.69
+   }
+  },
+  "ms_inference": 23.47,
+  "ms_total": 28.04,
+  "size_mb": 18.4
+ },
+ "OpenVINO INT8 @640": {
+  "weights": "weights/export/yolo11s_ppe_640_int8_openvino_model",
+  "imgsz": 640,
+  "combined": {
+   "mAP50": 0.8522,
+   "mAP50_95": 0.5195,
+   "R_maxF1": {
+    "person": 0.862,
+    "helmet": 0.849,
+    "no_helmet": 0.806,
+    "vest": 0.802,
+    "no_vest": 0.763
+   },
+   "R_at_0.25": {
+    "person": 0.874,
+    "helmet": 0.87,
+    "no_helmet": 0.806,
+    "vest": 0.816,
+    "no_vest": 0.806
+   }
+  },
+  "public": {
+   "mAP50": 0.8776,
+   "mAP50_95": 0.5319,
+   "R_maxF1": {
+    "person": 0.961,
+    "helmet": 0.927,
+    "no_helmet": 0.817,
+    "vest": 0.938,
+    "no_vest": 0.835
+   },
+   "R_at_0.25": {
+    "person": 0.96,
+    "helmet": 0.924,
+    "no_helmet": 0.806,
+    "vest": 0.931,
+    "no_vest": 0.82
+   }
+  },
+  "local": {
+   "mAP50": 0.789,
+   "mAP50_95": 0.5318,
+   "R_maxF1": {
+    "person": 0.646,
+    "helmet": 0.686,
+    "vest": 0.669
+   },
+   "R_at_0.25": {
+    "person": 0.667,
+    "helmet": 0.702,
+    "vest": 0.68
+   }
+  },
+  "ms_inference": 19.04,
+  "ms_total": 21.85,
+  "size_mb": 9.8
+ },
+ "PyTorch FP32 @960": {
+  "weights": "weights/yolo11s_ppe.pt",
+  "imgsz": 960,
+  "combined": {
+   "mAP50": 0.8476,
+   "mAP50_95": 0.4918,
+   "R_maxF1": {
+    "person": 0.856,
+    "helmet": 0.861,
+    "no_helmet": 0.774,
+    "vest": 0.787,
+    "no_vest": 0.82
+   },
+   "R_at_0.25": {
+    "person": 0.872,
+    "helmet": 0.87,
+    "no_helmet": 0.774,
+    "vest": 0.81,
+    "no_vest": 0.842
+   }
+  },
+  "public": {
+   "mAP50": 0.8718,
+   "mAP50_95": 0.4916,
+   "R_maxF1": {
+    "person": 0.944,
+    "helmet": 0.909,
+    "no_helmet": 0.774,
+    "vest": 0.881,
+    "no_vest": 0.82
+   },
+   "R_at_0.25": {
+    "person": 0.953,
+    "helmet": 0.916,
+    "no_helmet": 0.774,
+    "vest": 0.904,
+    "no_vest": 0.842
+   }
+  },
+  "local": {
+   "mAP50": 0.8374,
+   "mAP50_95": 0.6054,
+   "R_maxF1": {
+    "person": 0.693,
+    "helmet": 0.762,
+    "vest": 0.697
+   },
+   "R_at_0.25": {
+    "person": 0.682,
+    "helmet": 0.723,
+    "vest": 0.694
+   }
+  },
+  "ms_inference": 66.39,
+  "ms_total": 69.53,
+  "size_mb": 18.3
+ },
+ "ONNX Runtime FP32 @960": {
+  "weights": "weights/export/yolo11s_ppe_960_fp32.onnx",
+  "imgsz": 960,
+  "combined": {
+   "mAP50": 0.834,
+   "mAP50_95": 0.4829,
+   "R_maxF1": {
+    "person": 0.856,
+    "helmet": 0.844,
+    "no_helmet": 0.742,
+    "vest": 0.776,
+    "no_vest": 0.777
+   },
+   "R_at_0.25": {
+    "person": 0.875,
+    "helmet": 0.88,
+    "no_helmet": 0.758,
+    "vest": 0.794,
+    "no_vest": 0.835
+   }
+  },
+  "public": {
+   "mAP50": 0.8567,
+   "mAP50_95": 0.4787,
+   "R_maxF1": {
+    "person": 0.935,
+    "helmet": 0.887,
+    "no_helmet": 0.742,
+    "vest": 0.864,
+    "no_vest": 0.777
+   },
+   "R_at_0.25": {
+    "person": 0.951,
+    "helmet": 0.914,
+    "no_helmet": 0.758,
+    "vest": 0.886,
+    "no_vest": 0.835
+   }
+  },
+  "local": {
+   "mAP50": 0.8345,
+   "mAP50_95": 0.6037,
+   "R_maxF1": {
+    "person": 0.698,
+    "helmet": 0.769,
+    "vest": 0.684
+   },
+   "R_at_0.25": {
+    "person": 0.698,
+    "helmet": 0.769,
+    "vest": 0.684
+   }
+  },
+  "ms_inference": 111.34,
+  "ms_total": 139.69,
+  "size_mb": 36.4
+ },
+ "OpenVINO FP32 @960": {
+  "weights": "weights/export/yolo11s_ppe_960_fp32_openvino_model",
+  "imgsz": 960,
+  "combined": {
+   "mAP50": 0.8313,
+   "mAP50_95": 0.4823,
+   "R_maxF1": {
+    "person": 0.858,
+    "helmet": 0.857,
+    "no_helmet": 0.742,
+    "vest": 0.784,
+    "no_vest": 0.785
+   },
+   "R_at_0.25": {
+    "person": 0.876,
+    "helmet": 0.884,
+    "no_helmet": 0.758,
+    "vest": 0.796,
+    "no_vest": 0.835
+   }
+  },
+  "public": {
+   "mAP50": 0.8541,
+   "mAP50_95": 0.4766,
+   "R_maxF1": {
+    "person": 0.944,
+    "helmet": 0.898,
+    "no_helmet": 0.742,
+    "vest": 0.883,
+    "no_vest": 0.806
+   },
+   "R_at_0.25": {
+    "person": 0.951,
+    "helmet": 0.916,
+    "no_helmet": 0.758,
+    "vest": 0.89,
+    "no_vest": 0.835
+   }
+  },
+  "local": {
+   "mAP50": 0.8344,
+   "mAP50_95": 0.6032,
+   "R_maxF1": {
+    "person": 0.697,
+    "helmet": 0.777,
+    "vest": 0.685
+   },
+   "R_at_0.25": {
+    "person": 0.698,
+    "helmet": 0.777,
+    "vest": 0.685
+   }
+  },
+  "ms_inference": 33.9,
+  "ms_total": 38.54,
+  "size_mb": 36.4
+ },
+ "OpenVINO FP16 @960": {
+  "weights": "weights/export/yolo11s_ppe_960_fp16_openvino_model",
+  "imgsz": 960,
+  "combined": {
+   "mAP50": 0.8323,
+   "mAP50_95": 0.481,
+   "R_maxF1": {
+    "person": 0.856,
+    "helmet": 0.851,
+    "no_helmet": 0.742,
+    "vest": 0.784,
+    "no_vest": 0.766
+   },
+   "R_at_0.25": {
+    "person": 0.876,
+    "helmet": 0.882,
+    "no_helmet": 0.758,
+    "vest": 0.795,
+    "no_vest": 0.835
+   }
+  },
+  "public": {
+   "mAP50": 0.8534,
+   "mAP50_95": 0.4787,
+   "R_maxF1": {
+    "person": 0.935,
+    "helmet": 0.889,
+    "no_helmet": 0.742,
+    "vest": 0.861,
+    "no_vest": 0.769
+   },
+   "R_at_0.25": {
+    "person": 0.953,
+    "helmet": 0.916,
+    "no_helmet": 0.758,
+    "vest": 0.886,
+    "no_vest": 0.832
+   }
+  },
+  "local": {
+   "mAP50": 0.8346,
+   "mAP50_95": 0.6032,
+   "R_maxF1": {
+    "person": 0.698,
+    "helmet": 0.777,
+    "vest": 0.685
+   },
+   "R_at_0.25": {
+    "person": 0.698,
+    "helmet": 0.777,
+    "vest": 0.685
+   }
+  },
+  "ms_inference": 38.79,
+  "ms_total": 43.29,
+  "size_mb": 18.5
+ },
+ "OpenVINO INT8 @960": {
+  "weights": "weights/export/yolo11s_ppe_960_int8_openvino_model",
+  "imgsz": 960,
+  "combined": {
+   "mAP50": 0.823,
+   "mAP50_95": 0.4745,
+   "R_maxF1": {
+    "person": 0.859,
+    "helmet": 0.852,
+    "no_helmet": 0.758,
+    "vest": 0.785,
+    "no_vest": 0.748
+   },
+   "R_at_0.25": {
+    "person": 0.87,
+    "helmet": 0.875,
+    "no_helmet": 0.758,
+    "vest": 0.794,
+    "no_vest": 0.804
+   }
+  },
+  "public": {
+   "mAP50": 0.8585,
+   "mAP50_95": 0.4776,
+   "R_maxF1": {
+    "person": 0.942,
+    "helmet": 0.886,
+    "no_helmet": 0.774,
+    "vest": 0.872,
+    "no_vest": 0.778
+   },
+   "R_at_0.25": {
+    "person": 0.957,
+    "helmet": 0.907,
+    "no_helmet": 0.774,
+    "vest": 0.89,
+    "no_vest": 0.827
+   }
+  },
+  "local": {
+   "mAP50": 0.8289,
+   "mAP50_95": 0.5906,
+   "R_maxF1": {
+    "person": 0.708,
+    "helmet": 0.777,
+    "vest": 0.685
+   },
+   "R_at_0.25": {
+    "person": 0.682,
+    "helmet": 0.748,
+    "vest": 0.67
+   }
+  },
+  "ms_inference": 172.66,
+  "ms_total": 253.03,
+  "size_mb": 9.9
+ }
+}

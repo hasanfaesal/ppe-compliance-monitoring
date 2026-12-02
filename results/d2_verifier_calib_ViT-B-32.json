@@ -1,0 +1,8 @@
+{
+ "n_helmet": 489,
+ "n_no_helmet": 64,
+ "thr_keep95_no_helmet": 0.483,
+ "helmet_rejected_at_thr": 0.945,
+ "no_helmet_kept_at_0.5": 0.938,
+ "helmet_rejected_at_0.5": 0.953
+}

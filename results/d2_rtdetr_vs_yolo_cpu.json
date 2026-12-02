@@ -1,0 +1,1 @@
+{"note":"PyTorch FP32, 640 px, 30 local test frames, measured back-to-back on the remote PC while one other pipeline process was running","rtdetr_l_ms":288.0,"yolo11s_ms":57.9}

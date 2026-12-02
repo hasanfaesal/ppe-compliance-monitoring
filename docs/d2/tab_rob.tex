@@ -1,0 +1,10 @@
+\begin{table}[t]\centering\caption{Robustness of the deployed model (OpenVINO INT8, 640) on degraded copies of the combined test set. Recall at conf 0.25. ``+fix'' = pre-processing applied before the detector.}\label{tab:rob}
+\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\begin{tabular}{l c c c c c}\toprule Condition & mAP@.5 & R person & R helmet & R no\_helmet & R vest\\\midrule
+clean & 0.851 & 0.873 & 0.871 & 0.806 & 0.815\\
+low light & 0.793 & 0.806 & 0.774 & 0.726 & 0.698\\
+\quad + gamma+CLAHE enhancement & 0.783 & 0.820 & 0.817 & 0.677 & 0.683\\
+motion blur & 0.821 & 0.806 & 0.815 & 0.774 & 0.755\\
+\quad + unsharp-mask sharpening & 0.822 & 0.797 & 0.826 & 0.790 & 0.722\\
+noise & 0.666 & 0.744 & 0.643 & 0.579 & 0.567\\
+\quad + median+bilateral denoise & 0.838 & 0.869 & 0.837 & 0.724 & 0.797\\
+\bottomrule\end{tabular}}\end{table}

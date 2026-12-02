@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\caption{End-to-end pipeline on one 1080p stream (bf21, 600 frames) on the remote PC. ms per frame per stage; CPU in \% of one vCPU; RSS = peak resident memory of the whole process.}\label{tab:bench}
+\setlength{\tabcolsep}{2pt}\resizebox{\columnwidth}{!}{\begin{tabular}{l c c c c c c c c}\toprule Config & fps & dec. & det. & track & logic & p95 & CPU\% & RSS MB\\\midrule
+OV INT8 640, 8 vCPU & \textbf{44.5} & 1.6 & 19.7 & 0.8 & 0.3 & 32 & 584 & 702\\
+OV FP16 640, 8 vCPU & \textbf{43.5} & 1.6 & 20.3 & 0.8 & 0.3 & 32 & 598 & 698\\
+OV FP32 640, 8 vCPU & \textbf{32.9} & 1.9 & 27.2 & 0.9 & 0.3 & 50 & 547 & 717\\
+OV INT8 960, 8 vCPU & \textbf{25.5} & 1.7 & 36.2 & 0.9 & 0.3 & 54 & 594 & 745\\
+ORT FP32 640, 8 vCPU & \textbf{7.3} & 4.7 & 131.3 & 1.1 & 0.4 & 235 & 675 & 755\\
+OV INT8 640, 4 vCPU & \textbf{34.1} & 1.7 & 26.4 & 0.8 & 0.3 & 36 & 340 & 671\\
+ORT FP32 640, 4 vCPU & \textbf{17.5} & 4.2 & 51.5 & 1.0 & 0.4 & 74 & 766 & 722\\
+OV INT8 960, 4 vCPU & \textbf{20.4} & 1.8 & 45.9 & 1.0 & 0.4 & 62 & 346 & 714\\
+OV INT8 640, 2 vCPU & \textbf{23.6} & 2.0 & 39.1 & 0.9 & 0.4 & 54 & 190 & 647\\
+\bottomrule\end{tabular}}\end{table}

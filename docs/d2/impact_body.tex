@@ -1,0 +1,40 @@
+\noindent\textbf{Purpose and stakeholders.} The system exists to \emph{protect} workers: it tells the safety officer, within
+seconds, that someone without a hard hat or hi-vis vest is inside a marked danger zone, so the officer can intervene before
+an injury. Stakeholders are the safety officer (wants high recall), the workers (privacy, fair treatment, no blame for
+machine errors), the contractor (cost, liability) and the labour inspectorate (records of measures taken).
+
+\textbf{Worker consent and transparency.} Before go-live, workers and their representatives are told in their own languages
+(site induction, signs at every camera) what the system detects, what it stores, for how long and who sees it.
+The system runs on a PC on site; no video leaves the premises. Workers can ask to see the records about them.
+The camera network is not extended for this system, and the detector is never used outside the marked zones.
+
+\textbf{What is stored, for how long, and who can see it.}
+\begin{itemize}
+\item Raw video is never written to disk by the system (frames are processed in memory and discarded).
+\item An alert stores one snapshot in which \emph{every} head in the frame is pixelated before the image is saved, plus a record
+(time, camera, zone, track number, violation type, duration). Track numbers are temporary and are not linked to names.
+\item Retention: 30 days by default (\texttt{--retention\_days}); older records are deleted automatically at start-up and hourly.
+Aggregated counts (alerts per zone per week) may be kept longer for safety statistics.
+\item Access: the site safety officer and the site manager only, on the local PC. Records are shared outside the site only
+for an accident investigation, and only with the inspectorate.
+\end{itemize}
+
+\textbf{Fairness across clothing, headwear and skin tone.} Our own tests show the main fairness risk is \emph{headwear}, not skin
+tone: in 78 minutes of unseen site footage most alerts were real but several were raised for workers wearing turbans or
+beanies. A Sikh worker wearing a turban may be legally exempt from wearing a hard hat (e.g.\ in the UK under the Employment
+Act 1989, s.\,11), so the model is correct about the object and wrong about the rule. The decision on exemptions belongs to site policy:
+exempt workers are registered by the safety officer and their alerts are reviewed, never automatically escalated. Dark
+hard hats were the main look-alike error (a black/grey helmet read as a bare head), and dark clothing in low light lowers
+recall; both are tracked in our robustness tests. We report recall per condition and will report it per headwear type and
+across skin tones once enough labelled local footage exists. Orange coveralls with reflective tape count as a vest.
+
+\textbf{Protect, not punish.} The output is a prompt for a conversation on site, not evidence for discipline. Alerts are not
+used for pay, performance ranking or dismissal; there is no per-person leaderboard; the system does not identify faces or
+names. Every alert is confirmed by a human before any action, and repeated alerts in a zone are treated as a sign that the
+zone, the equipment supply or the task design needs fixing (e.g.\ helmets not available at the gate). Measured error rates
+(false alarms per hour, recall per condition) are shown to workers' representatives each month.
+
+\textbf{Residual risks.} Missed violations (recall below 1, worse in noise and low light) mean the system cannot replace
+supervision. False alarms may annoy workers and erode trust; the 3\,s persistence rule and the one-alert-per-event rule keep
+them low. Function creep (using the cameras to monitor productivity) is excluded by written policy and by the software, which
+stores nothing but PPE alerts.

@@ -1,0 +1,131 @@
+{
+ "model": "weights/export/yolo11s_ppe_640_int8_openvino_model",
+ "imgsz": 640,
+ "conditions": {
+  "clean": {
+   "mAP50": 0.8508,
+   "R_maxF1": {
+    "person": 0.859,
+    "helmet": 0.846,
+    "no_helmet": 0.79,
+    "vest": 0.794,
+    "no_vest": 0.784
+   },
+   "R_at_0.25": {
+    "person": 0.873,
+    "helmet": 0.871,
+    "no_helmet": 0.806,
+    "vest": 0.815,
+    "no_vest": 0.808
+   }
+  },
+  "low_light": {
+   "mAP50": 0.7932,
+   "R_maxF1": {
+    "person": 0.807,
+    "helmet": 0.774,
+    "no_helmet": 0.726,
+    "vest": 0.702,
+    "no_vest": 0.644
+   },
+   "R_at_0.25": {
+    "person": 0.806,
+    "helmet": 0.774,
+    "no_helmet": 0.726,
+    "vest": 0.698,
+    "no_vest": 0.638
+   }
+  },
+  "motion_blur": {
+   "mAP50": 0.8209,
+   "R_maxF1": {
+    "person": 0.805,
+    "helmet": 0.814,
+    "no_helmet": 0.774,
+    "vest": 0.753,
+    "no_vest": 0.734
+   },
+   "R_at_0.25": {
+    "person": 0.806,
+    "helmet": 0.815,
+    "no_helmet": 0.774,
+    "vest": 0.755,
+    "no_vest": 0.738
+   }
+  },
+  "noise": {
+   "mAP50": 0.6659,
+   "R_maxF1": {
+    "person": 0.757,
+    "helmet": 0.667,
+    "no_helmet": 0.588,
+    "vest": 0.584,
+    "no_vest": 0.532
+   },
+   "R_at_0.25": {
+    "person": 0.744,
+    "helmet": 0.643,
+    "no_helmet": 0.579,
+    "vest": 0.567,
+    "no_vest": 0.504
+   }
+  }
+ },
+ "weakest": "noise",
+ "fixes": {
+  "noise": {
+   "method": "median+bilateral denoise",
+   "mAP50": 0.838,
+   "R_maxF1": {
+    "person": 0.87,
+    "helmet": 0.84,
+    "no_helmet": 0.726,
+    "vest": 0.799,
+    "no_vest": 0.748
+   },
+   "R_at_0.25": {
+    "person": 0.869,
+    "helmet": 0.837,
+    "no_helmet": 0.724,
+    "vest": 0.797,
+    "no_vest": 0.747
+   }
+  },
+  "low_light": {
+   "method": "gamma+CLAHE enhancement",
+   "mAP50": 0.7829,
+   "R_maxF1": {
+    "person": 0.817,
+    "helmet": 0.814,
+    "no_helmet": 0.675,
+    "vest": 0.682,
+    "no_vest": 0.705
+   },
+   "R_at_0.25": {
+    "person": 0.82,
+    "helmet": 0.817,
+    "no_helmet": 0.677,
+    "vest": 0.683,
+    "no_vest": 0.712
+   }
+  },
+  "motion_blur": {
+   "method": "unsharp-mask sharpening",
+   "mAP50": 0.8219,
+   "R_maxF1": {
+    "person": 0.8,
+    "helmet": 0.832,
+    "no_helmet": 0.79,
+    "vest": 0.741,
+    "no_vest": 0.712
+   },
+   "R_at_0.25": {
+    "person": 0.797,
+    "helmet": 0.826,
+    "no_helmet": 0.79,
+    "vest": 0.722,
+    "no_vest": 0.687
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+\begin{table}[t]\centering\caption{Optimisation of YOLO11s on the remote PC (CPU). Accuracy on the combined held-out test set, recall at conf 0.25; latency = model pre+inference+post per image (batch 1, all 8 vCPUs). $\Delta$ = change of no\_helmet recall in points vs.\ PyTorch FP32 at 640.}\label{tab:opt}
+\setlength{\tabcolsep}{2.5pt}\resizebox{\columnwidth}{!}{\begin{tabular}{l c c c c c c c}\toprule Variant & px & mAP@.5 & R pers. & R no\_h. & $\Delta$ & ms & MB\\\midrule
+PyTorch FP32 & 640 & 0.866 & 0.872 & 0.823 & +0.0 & 79.0 & 18.3\\
+ONNX Runtime FP32 & 640 & 0.861 & 0.875 & 0.823 & +0.0 & 98.8 & 36.2\\
+OpenVINO FP32 & 640 & 0.860 & 0.875 & 0.806 & -1.7 & 21.0 & 36.3\\
+OpenVINO FP16 & 640 & 0.862 & 0.875 & 0.823 & +0.0 & 19.6 & 18.4\\
+OpenVINO INT8 & 640 & 0.852 & 0.874 & 0.806 & -1.7 & 18.1 & 9.8\\
+\midrule
+PyTorch FP32 & 960 & 0.848 & 0.872 & 0.774 & -4.9 & 94.0 & 18.3\\
+ONNX Runtime FP32 & 960 & 0.834 & 0.875 & 0.758 & -6.5 & 148.1 & 36.4\\
+OpenVINO FP32 & 960 & 0.831 & 0.876 & 0.758 & -6.5 & 35.5 & 36.4\\
+OpenVINO FP16 & 960 & 0.832 & 0.876 & 0.758 & -6.5 & 27.0 & 18.5\\
+OpenVINO INT8 & 960 & 0.823 & 0.870 & 0.758 & -6.5 & 28.8 & 9.9\\
+\bottomrule\end{tabular}}\end{table}

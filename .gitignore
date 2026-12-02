@@ -7,3 +7,13 @@ runs/
 __pycache__/
 .cache/
 weights/
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+site_store*/
+results/laptop/
+.venv-deploy/

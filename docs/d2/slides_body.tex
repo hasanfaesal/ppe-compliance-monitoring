@@ -1,0 +1,130 @@
+\usetheme{Madrid}\usecolortheme{default}
+\usepackage{graphicx,booktabs}
+\input{d2numbers}
+\title[PPE Compliance Monitoring]{Real-Time PPE Compliance Monitoring on Local Hardware}
+\subtitle{AIC-304 Computer Vision --- Complex Computing Project}
+\author[Hasan Faisal, Ammar Ali]{Hasan Faisal (01-136232-017) \and Ammar Ali (01-136232-033)}
+\institute[Bahria University]{BS(AI)-7A, Bahria University Islamabad}
+\date{December 2026}
+\setbeamertemplate{navigation symbols}{}
+\begin{document}
+\begin{frame}\titlepage
+\note{Good morning. We are Hasan Faisal and Ammar Ali. In ten minutes we show a system that watches construction-site CCTV and alerts the safety officer when a worker without a hard hat or hi-vis vest stays in a danger zone. Everything runs on a local PC. (about 20 s)}
+\end{frame}
+
+\begin{frame}{Problem and targets}
+\begin{itemize}
+\item Fixed 1080p cameras, 4--8\,m high; one safety officer cannot watch them all
+\item Detect person / helmet / no\_helmet / vest / no\_vest, \textbf{track} workers, alert \textbf{once} after \textbf{3\,s} in a \textbf{danger zone}
+\item Must run on local hardware, footage must not leave the site
+\item Targets: person R $\ge$ 0.90, no\_helmet R $\ge$ 0.85 \quad $\ge$10\,fps on a laptop CPU \quad $\le$5-pt recall loss \quad $<$2 false alarms/h
+\end{itemize}
+\note{The brief gives us conflicting requirements: high recall for safety, but few false alarms so workers trust it; accuracy but also speed on a laptop; evidence but also privacy. These are the measurable targets we will check one by one. (45 s)}
+\end{frame}
+
+\begin{frame}{Pipeline}
+\centering\includegraphics[width=0.95\linewidth]{fig/pipeline.pdf}\\[4mm]
+\begin{itemize}\small
+\item Box-overlap association: containment $\times$ head/torso band $\times$ axis, one-to-one (Hungarian)
+\item ByteTrack on persons; EMA + hysteresis per worker; 3\,s timer inside polygon; one alert per event
+\end{itemize}
+\note{Each frame goes through the detector, ByteTrack on the person boxes, then each helmet or vest is assigned to one worker by how much of it lies inside the person box, whether it is in the head or torso band and how close it is to the body axis. One-to-one matching means a helmet can never cover two overlapping workers. Then an exponential moving average removes flicker, and the timer only fires after 3 seconds inside the zone. (60 s)}
+\end{frame}
+
+\begin{frame}{Data}
+\begin{columns}\column{0.5\linewidth}\small
+\begin{itemize}
+\item 2 public PPE datasets: 4{,}444 / 283 / 191 images
+\item 113 hand-checked frames of a real site (Commons video, CC BY-SA), test window disjoint in time
+\item Imbalance: repeat-factor sampling doubles no\_helmet; local frames $\times$3 + tiles
+\end{itemize}
+\column{0.5\linewidth}\includegraphics[width=\linewidth]{fig/class_balance.pdf}\end{columns}
+\note{We combined two public PPE datasets with 113 frames from real site footage that we labelled ourselves with model-assisted pre-labels and manual review. The test frames come from a later time window so there is no leakage. no\_helmet is the rarest class, so we used repeat-factor sampling. (45 s)}
+\end{frame}
+
+\begin{frame}{Detector comparison (D1)}
+\centering\small
+\begin{tabular}{lcccccc}\toprule
+Model & mAP@.5 & R pers.\,@.25 & R no\_h.\,@.25 & GPU fps & MOTA & ID sw.\\\midrule
+YOLO11s & 0.866 & 0.872 & 0.823 & 85 & \motaY & \idswY\\
+RT-DETR-L & 0.847 & \textbf{0.908} & \textbf{0.912} & 38 & \motaD & \idswD\\\bottomrule
+\end{tabular}\\[3mm]
+\begin{itemize}\small
+\item RT-DETR-L meets both recall targets (no NMS $\rightarrow$ overlapping workers survive)
+\item YOLO11s: 0.03 short, 2.2$\times$ faster, tracks better $\rightarrow$ \textbf{deployed}
+\item Site-only frames: person R $\approx$0.7 (occluded / crouching workers)
+\end{itemize}
+\note{Both detectors were trained on the same data with an equal GPU-time budget. Accuracy is close; RT-DETR has better recall on rare classes and meets both targets, YOLO is 0.03 below. But YOLO is more than twice as fast, much faster on a CPU, and gives fewer ID switches, so it is the one we deploy. On the real site frames recall is around 0.7 because many workers are hidden behind pallets. We say this honestly; it is our main open problem. (75 s)}
+\end{frame}
+
+\begin{frame}{Error analysis}
+\centering\includegraphics[width=0.78\linewidth]{fig/failures.jpg}\\
+\small (a) black hard hat (b) far small head (c) occlusion (d) night (e) road sign (f) office photo --- each with a fix
+\note{We sorted errors by cause. The most important for deployment is (a): dark hard hats look like bare heads. Fixes are more dark-helmet data and a head-crop classifier. Occlusion (c) explains most missed workers on site. (30 s)}
+\end{frame}
+
+\begin{frame}{Optimisation (D2)}
+\centering\small
+\begin{tabular}{lcccc}\toprule Variant (640 px) & mAP@.5 & R no\_h. & ms/img & MB\\\midrule
+PyTorch FP32 & 0.866 & 0.823 & \msPT & 18.3\\
+ONNX Runtime FP32 & 0.861 & 0.823 & \msORT & 36.2\\
+OpenVINO FP32 & 0.860 & 0.806 & \msOVf & 36.3\\
+\textbf{OpenVINO INT8} & 0.852 & 0.806 & \textbf{\msOVi} & \textbf{9.8}\\\bottomrule\end{tabular}\\[3mm]
+INT8 (NNCF): \textbf{$-$1.7 points} no\_helmet recall (limit 5), half the size, $\approx$2$\times$ faster than PyTorch
+\note{We exported YOLO11s to ONNX and to OpenVINO in FP32, FP16 and INT8. INT8 post-training quantisation loses only 1.7 points of no\_helmet recall, well inside the 5-point limit, halves the model size, and is about twice as fast as PyTorch on the CPU. (45 s)}
+\end{frame}
+
+\begin{frame}{Local deployment: one 1080p stream}
+\begin{columns}\column{0.55\linewidth}\includegraphics[width=\linewidth]{fig/latency.pdf}
+\column{0.45\linewidth}\small
+\begin{itemize}
+\item Remote PC: \remotePCshort
+\item OV INT8 640: \textbf{\fpsMain\ fps} (8 vCPU), \fpsFour\ (4), \fpsTwo\ (2)
+\item Detect $\approx$\detPct\% of time; track + logic $<$1.5\,ms
+\item Peak RAM \rssMain\,MB ($\ll$ 4\,GB)
+\item Laptop: \texttt{deploy\textbackslash laptop\_benchmark.bat} (OpenVINO CPU/iGPU, ORT fallback)
+\end{itemize}\end{columns}
+\note{We measured the whole pipeline, stage by stage, on a remote PC with an 8-vCPU Xeon. With OpenVINO INT8 at 640 pixels it runs at about 44 fps on 8 cores and still above 20 on two cores, so the 10 fps target is met with margin. Detection is almost all of the time; tracking and the rules cost under 1.5 milliseconds. Memory stays under 1 GB. For our own laptop, a 6th-gen i5, there is a one-command script that tries OpenVINO on the CPU and integrated GPU and falls back to ONNX Runtime. (60 s)}
+\end{frame}
+
+\begin{frame}{Robustness}
+\centering\includegraphics[width=0.9\linewidth]{fig/stress_examples.jpg}\\[1mm]
+\includegraphics[width=0.5\linewidth,height=0.5\textheight,keepaspectratio]{fig/robustness.pdf}\\[-1mm]
+\small Weakest: noise (no\_helmet R \robCleanNH$\rightarrow$\robNoiseNH). Denoise pre-filter: mAP \robNoiseMap$\rightarrow$\robFixMap
+\note{We generated low light, motion blur and noise in code. Noise hurts most: no\_helmet recall drops sharply. A cheap median plus bilateral filter brings most of it back. Low light and blur need targeted fine-tuning, which is our next step. (45 s)}
+\end{frame}
+
+\begin{frame}{Alerts, dashboard, false alarms}
+\centering\includegraphics[width=0.95\linewidth]{fig/alert_examples.jpg}\\[1mm]
+\begin{columns}\column{0.05\linewidth}
+\column{0.9\linewidth}\footnotesize
+\begin{itemize}
+\item Local HTML dashboard: snapshot + time, camera, zone, track ID; heads pixelated
+\item \faMin\ min of \textbf{unseen} site video, whole frame as zone
+\item \faTotal\ alerts: \faTrue\ real, \faFalseRaw\ false (dark hard hats) = \faRateRaw/h
+\item CLIP head check at alert time: \textbf{\faRate\ false alarms / hour} (target $<$2), \faKeptTrue/\faTrue\ real kept
+\end{itemize}\end{columns}
+\note{Every alert stores one snapshot where all heads are pixelated, plus a record, shown on a local web page. On over an hour of footage the system had never seen, we checked every alert by hand. About half were real: workers in beanies, hoods or turbans with no hard hat. The false ones were almost all black or grey hard hats, over 10 per hour. So at alert time only, we run a zero-shot CLIP check on the head crop, calibrated on public validation images, not on this footage. That brings false alarms down to 1.5 per hour, meeting the target, at the cost of 4 of 15 real alerts. (60 s)}
+\end{frame}
+
+\begin{frame}{Privacy, fairness, protect not punish}
+\small\begin{itemize}
+\item No video stored; snapshots pixelated; 30-day retention, auto-deleted; officer + manager only
+\item Workers informed at induction and by signs; can see their records
+\item Fairness: turban-wearing Sikh workers may be legally exempt $\rightarrow$ policy decides, not the model; dark helmets are the main look-alike
+\item Alerts start a conversation, never discipline; no rankings; human confirms every alert
+\end{itemize}
+\note{Privacy is built in: nothing but alerts is stored, heads are pixelated before writing, and records expire after 30 days. The fairness issue we actually found is headwear: Sikh workers with turbans can be exempt, so site policy, not the model, decides. And the system is for protection: a human checks every alert and it is never used for punishment. (45 s)}
+\end{frame}
+
+\begin{frame}{Scaling and conclusion}
+\begin{columns}\column{0.5\linewidth}\includegraphics[width=\linewidth]{fig/scaling.pdf}
+\column{0.5\linewidth}\small
+\begin{itemize}
+\item \scaleShort
+\item D2 targets met: \fpsMain\,fps, $-$1.7 pts, \faRate\ FA/h (with head check)
+\item Open: occluded workers on site (R $\approx$0.7), dark helmets, noise
+\end{itemize}\end{columns}
+\note{Finally, scaling: one PC can serve several cameras at 10 fps each. To conclude: the D2 targets are met; the D1 recall target is met by RT-DETR but our deployed YOLO is 0.03 short, and occluded workers on the real site are the main thing to fix next. Thank you; we are happy to take questions. (45 s)}
+\end{frame}
+\end{document}

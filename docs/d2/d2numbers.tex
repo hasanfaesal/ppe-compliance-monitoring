@@ -1,0 +1,36 @@
+\input{../numbers_auto}
+\newcommand{\fpsMain}{44}
+\newcommand{\fpsFour}{34}
+\newcommand{\fpsTwo}{24}
+\newcommand{\ortMain}{7.3}
+\newcommand{\rssMain}{702}
+\newcommand{\detPct}{88}
+\newcommand{\remotePC}{Intel(R) Xeon(R) Processor (Intel Xeon, 4th/5th-gen Scalable class with AVX-512 and AMX), 8 vCPUs (KVM virtual machine), 15.6\,GB RAM, no GPU, Debian GNU/Linux 13, Python 3.13.5, OpenVINO 2026.5.0, ONNX Runtime 1.32.0}
+\newcommand{\remotePCshort}{Xeon, 8 vCPU, 15.6\,GB, no GPU}
+\newcommand{\msPT}{79}
+\newcommand{\msORT}{99}
+\newcommand{\msOVf}{21}
+\newcommand{\msOVi}{18}
+\newcommand{\yoloCpu}{58}
+\newcommand{\rtdetrCpu}{288}
+\newcommand{\robCleanNH}{0.81}
+\newcommand{\robNoiseNH}{0.58}
+\newcommand{\robCleanP}{0.87}
+\newcommand{\robNoiseP}{0.74}
+\newcommand{\robNoiseMap}{0.666}
+\newcommand{\robFixMap}{0.838}
+\newcommand{\robFixP}{0.87}
+\newcommand{\faMin}{78}
+\newcommand{\faHours}{1.30}
+\newcommand{\faTotal}{29}
+\newcommand{\faTrue}{15}
+\newcommand{\faFalseRaw}{14}
+\newcommand{\faRateRaw}{10.7}
+\newcommand{\faKeptTrue}{11}
+\newcommand{\faKeptFalse}{2}
+\newcommand{\faRate}{1.5}
+\newcommand{\faRateLoose}{4.6}
+\newcommand{\faKeptTrueLoose}{14}
+\newcommand{\faKeptFalseLoose}{6}
+\newcommand{\scaleShort}{1/2/4 streams: 53/30/13 fps each, 2.7\,GB for 4}
+\newcommand{\scaleText}{One stream runs at 53\,fps, two at 30\,fps each and four at 13\,fps each; total throughput saturates at about 60\,fps because the eight vCPUs are shared, and memory grows linearly ($\approx$697\,MB per stream, 2.7\,GB for four). At the 10\,fps target the remote PC can therefore serve about 6 cameras at 10\,fps each (twice as many with \texttt{--stride 2}); a 2-core laptop serves one.}

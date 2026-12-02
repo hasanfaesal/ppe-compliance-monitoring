@@ -1,0 +1,42 @@
+{
+ "PyTorch FP32 @640": {
+  "ms_inference": 75.56,
+  "ms_total": 79.05
+ },
+ "ONNX Runtime FP32 @640": {
+  "ms_inference": 65.95,
+  "ms_total": 98.85
+ },
+ "OpenVINO FP32 @640": {
+  "ms_inference": 17.51,
+  "ms_total": 21.03
+ },
+ "OpenVINO FP16 @640": {
+  "ms_inference": 16.93,
+  "ms_total": 19.63
+ },
+ "OpenVINO INT8 @640": {
+  "ms_inference": 15.55,
+  "ms_total": 18.08
+ },
+ "PyTorch FP32 @960": {
+  "ms_inference": 90.84,
+  "ms_total": 94.05
+ },
+ "ONNX Runtime FP32 @960": {
+  "ms_inference": 104.57,
+  "ms_total": 148.07
+ },
+ "OpenVINO FP32 @960": {
+  "ms_inference": 31.16,
+  "ms_total": 35.48
+ },
+ "OpenVINO FP16 @960": {
+  "ms_inference": 23.25,
+  "ms_total": 26.98
+ },
+ "OpenVINO INT8 @960": {
+  "ms_inference": 24.84,
+  "ms_total": 28.76
+ }
+}

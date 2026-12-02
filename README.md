@@ -1,4 +1,4 @@
-# PPE Compliance Monitoring — AIC-304 Computer Vision CCP, Deliverable 1
+# PPE Compliance Monitoring — AIC-304 Computer Vision CCP (Deliverables 1 and 2)
 
 Real-time helmet / hi-vis vest compliance on construction-site CCTV:
 **detector (YOLO11s or RT-DETR-L) → ByteTrack (persons) → box-overlap PPE-to-person association → EMA smoothing + polygon danger zone + 3 s rule → one alert per worker per event.**
@@ -111,6 +111,38 @@ python -m ppe.pipeline --weights weights/yolo11s_ppe.pt --video site.mp4 \
 Overlay: green = compliant, amber = violating but not yet alerted (timer shown), red = alerted; `H+/H-/H?`,
 `V+/V-/V?` = helmet/vest worn / missing / not visible; `Z` = inside zone. `alerts.json` holds the alerts and a
 per-worker compliance record (frames seen, fraction of time helmet/vest worn, alerts).
+
+## Deliverable 2: local deployment (CPU, OpenVINO / ONNX Runtime)
+Report: `docs/d2/report.pdf` (IEEEtran, 8 pages). Slides: `docs/d2/slides.pdf`. Speaker notes: `docs/d2/speaker_notes.pdf`.
+Impact note: `docs/d2/impact_note.pdf`. Technician guide: [`deploy/SETUP_GUIDE.md`](deploy/SETUP_GUIDE.md).
+
+Unzip `weights_export_openvino_onnx.zip` (Releases page) into `weights/`, so that `weights/export/yolo11s_ppe_640_int8_openvino_model/` exists.
+
+| Result (remote PC: Intel Xeon, 8 vCPU, 15.6 GB, no GPU) | Value | Target |
+|---|---|---|
+| End-to-end 1080p, OpenVINO INT8 640 px, 8 / 4 / 2 vCPU | 44 / 34 / 24 fps | ≥ 10 fps |
+| ONNX Runtime FP32 fallback, 4 threads | 17.5 fps | – |
+| no_helmet recall drop after INT8 quantisation | −1.7 points | ≤ 5 points |
+| Peak memory, detector + tracker + dashboard | 702 MB (3.7 GB with ViT-L head check) | ≤ 4 GB |
+| False alarms on 78 min of unseen site video | 10.7/h without, **1.5/h** with head check (11/15 real alerts kept) | < 2/h |
+| Robustness (low light, blur, noise) | noise weakest; denoise pre-filter mAP 0.666 → 0.838 | – |
+| Scaling, 1 / 2 / 4 streams | 53 / 30 / 13 fps per stream | bonus |
+
+```bash
+# one-command laptop benchmark (creates .venv-deploy, installs, downloads a 1080p clip, writes results/laptop/<host>_summary.md)
+deploy\laptop_benchmark.bat            # Windows
+bash deploy/laptop_benchmark.sh        # Linux
+# site run: alerts + pixelated snapshots + static dashboard in site_store/
+python deploy/run_site.py --video rtsp://CAMERA/stream --zone configs/zone_full.json --camera gate1 --verify 0.5 --retention_days 30
+# reproduce (datasets unpacked under ../d2/datasets/{public,local}/{val,test}; see scripts/d2_*.sh for the exact runs)
+python deploy/export_models.py
+python deploy/eval_variants.py --data configs/d2_test_combined.yaml configs/d2_test_local.yaml
+python deploy/bench_device.py --video site_1080p.mp4          # one pipeline configuration; scripts/d2_run_bench.sh runs all
+python deploy/robustness.py --model weights/export/yolo11s_ppe_640_int8_openvino_model
+python deploy/scaling.py --video site_1080p.mp4
+python scripts/make_d2_assets.py && python scripts/make_d2_numbers.py
+```
+`deploy/calib.yaml` points at the INT8 calibration images (public + local VAL splits); edit its `path` before exporting.
 
 ## Weights
 `weights/yolo11s_ppe.pt` (chosen model, 19 MB), `weights/rtdetr_l_ppe.pt` (comparison model),

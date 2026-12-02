@@ -1,0 +1,5 @@
+path: ../d2/datasets
+train: public/test/images
+val: public/test/images
+test: public/test/images
+names: [person, helmet, no_helmet, vest, no_vest]

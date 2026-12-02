@@ -1,0 +1,33 @@
+{
+ "1": {
+  "fps_per_stream": [
+   53.3
+  ],
+  "fps_min_stream": 53.3,
+  "fps_total": 53.3,
+  "peak_rss_total_mb": 697,
+  "detect_ms_mean": 16.4
+ },
+ "2": {
+  "fps_per_stream": [
+   30.31,
+   29.65
+  ],
+  "fps_min_stream": 29.65,
+  "fps_total": 60.0,
+  "peak_rss_total_mb": 1396,
+  "detect_ms_mean": 30.1
+ },
+ "4": {
+  "fps_per_stream": [
+   13.12,
+   13.09,
+   13.55,
+   13.16
+  ],
+  "fps_min_stream": 13.09,
+  "fps_total": 52.9,
+  "peak_rss_total_mb": 2788,
+  "detect_ms_mean": 71.6
+ }
+}
