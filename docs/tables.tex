@@ -9,12 +9,12 @@ YOLO11s & combined & 0.866 & 0.530 & 0.851 & 0.853 & 0.823 & 0.792 & 0.799 & 85 
  & public & 0.896 & 0.546 & 0.946 & 0.906 & 0.823 & 0.886 & 0.799 &  & \\
  & local & 0.786 & 0.533 & 0.656 & 0.682 & -- & 0.680 & -- &  & \\
 \midrule
-RT-DETR-L & combined & 0.847 & 0.514 & 0.878 & 0.884 & 0.887 & 0.782 & 0.871 & 38 (40) & 32.0M\\
- & public & 0.893 & 0.538 & 0.964 & 0.947 & 0.899 & 0.910 & 0.886 &  & \\
- & local & 0.782 & 0.543 & 0.688 & 0.785 & -- & 0.688 & -- &  & \\
+RT-DETR-L & combined & 0.871 & 0.570 & 0.887 & 0.899 & 0.887 & 0.789 & 0.899 & 40 (40) & 32.0M\\
+ & public & 0.910 & 0.596 & 0.977 & 0.937 & 0.887 & 0.888 & 0.906 &  & \\
+ & local & 0.786 & 0.549 & 0.682 & 0.777 & -- & 0.657 & -- &  & \\
 \bottomrule\end{tabular}}\end{table*}
 \begin{table}[t]\centering\caption{Tracking on the labelled 15 s clip (bf21, 300--315 s, 90 GT frames, 352 boxes, 10 identities), ByteTrack on each detector.}\label{tab:mot}
 \begin{tabular}{l c c c c c}\toprule Detector & MOTA & IDF1 & ID sw. & FP & FN\\\midrule
 YOLO11s & 0.736 & 0.544 & 14 & 35 & 44\\
-RT-DETR-L & 0.580 & 0.673 & 26 & 61 & 61\\
+RT-DETR-L & 0.653 & 0.580 & 11 & 38 & 73\\
 \bottomrule\end{tabular}\end{table}

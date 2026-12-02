@@ -17,9 +17,9 @@ Repository: https://github.com/hasanfaesal/ppe-compliance-monitoring. Weights, O
 | **YOLO11s** (chosen) | combined | 0.866 | 0.530 | 0.851 | 0.853 | 0.823 | 0.792 | 0.799 | 85 (85) | 9.41M |
 |  | public | 0.896 | 0.546 | 0.946 | 0.906 | 0.823 | 0.886 | 0.799 |  |  |
 |  | local | 0.786 | 0.533 | 0.656 | 0.682 | – | 0.680 | – |  |  |
-| RT-DETR-L | combined | 0.847 | 0.514 | 0.878 | 0.884 | 0.887 | 0.782 | 0.871 | 38 (40) | 31.99M |
-|  | public | 0.893 | 0.538 | 0.964 | 0.947 | 0.899 | 0.910 | 0.886 |  |  |
-|  | local | 0.782 | 0.543 | 0.688 | 0.785 | – | 0.688 | – |  |  |
+| RT-DETR-L (25 ep) | combined | 0.871 | 0.570 | 0.887 | 0.899 | 0.887 | 0.789 | 0.899 | 40 (40) | 31.99M |
+|  | public | 0.910 | 0.596 | 0.977 | 0.937 | 0.887 | 0.888 | 0.906 |  |  |
+|  | local | 0.786 | 0.549 | 0.682 | 0.777 | – | 0.657 | – |  |  |
 
 Recall at max-F1 confidence; combined = 191 public + 42 site test images (never used for training or model selection).
 
@@ -29,21 +29,21 @@ Recall at max-F1 confidence; combined = 191 public + 42 site test images (never 
 |---|---|---|---|---|---|
 | YOLO11s | combined | 0.872 | 0.823 | 0.895 | 0.887 |
 | YOLO11s | local | 0.669 | – | 0.703 | – |
-| RT-DETR-L | combined | 0.908 | 0.912 | 0.931 | 0.919 |
-| RT-DETR-L | local | 0.739 | – | 0.797 | – |
+| RT-DETR-L | combined | 0.906 | 0.903 | 0.926 | 0.919 |
+| RT-DETR-L | local | 0.724 | – | 0.771 | – |
 
-RT-DETR-L meets both targets on the combined held-out set; YOLO11s misses by ≈0.03 at conf 0.25 (0.895 / 0.887 at conf 0.05). On the site-only frames person recall is 0.67–0.74 (occluded, crouching, overlapping workers) – see the tech note.
+RT-DETR-L meets both targets on the combined held-out set; YOLO11s misses by ≈0.03 at conf 0.25 (0.895 / 0.887 at conf 0.05). On the site-only frames person recall is 0.67–0.72 (occluded, crouching, overlapping workers) – see the tech note.
 
 **Tracking** (ByteTrack, labelled 15 s clip, 90 GT frames, 352 boxes, 10 IDs):
 
 | Detector | MOTA | IDF1 | ID switches | FP | FN |
 |---|---|---|---|---|---|
 | YOLO11s | 0.736 | 0.544 | 14 | 35 | 44 |
-| RT-DETR-L | 0.580 | 0.673 | 26 | 61 | 61 |
+| RT-DETR-L | 0.653 | 0.580 | 11 | 38 | 73 |
 
 Pipeline on 1080p with YOLO11s @960 px on the L4: decode 1.81 ms, detect 16.75 ms, track 1.42 ms, logic 0.65 ms per frame.
 
-Training budget: YOLO11s 25 epochs; RT-DETR-L 12 epochs (1 + 11 fine-tuned from the epoch-1 checkpoint), an equal-GPU-time budget (RT-DETR is ~3.5× slower per epoch).
+Training budget: 25 epochs each. YOLO11s: 25 epochs on the L4 (batch 16). RT-DETR-L: epoch 1 on the L4 (batch 16), then 24 epochs on a Colab A100 (batch 32) from that checkpoint. RT-DETR is ~3.5× slower per epoch, so it got more GPU time. The earlier 12-epoch RT-DETR-L (combined mAP50 0.847 / mAP50-95 0.514, recall at conf 0.25: person 0.908, no_helmet 0.912) is kept in `results/rtdetr_12ep/`.
 
 Acceptance targets (brief): person recall ≥ 0.90 and no_helmet recall ≥ 0.85 on the held-out test set — see the tech note
 (`docs/technote.pdf`) for the full discussion.
@@ -101,7 +101,7 @@ pip install -r requirements.txt          # pinned versions used for all runs
 python scripts/prepare_public.py --out datasets/public
 python scripts/extract_local_frames.py   # full-res local frames
 # (labels in data/local_site_subset/labels)
-bash scripts/stage2_train.sh             # on a GPU (Colab L4: ~65 min YOLO11s (25 ep), ~85 min RT-DETR-L (12 ep) when both share one L4)
+bash scripts/stage2_train.sh             # on a GPU (Colab L4: ~65 min YOLO11s (25 ep), RT-DETR-L epoch 1 on the L4, then scripts/rtdetr_a100_24ep.sh on an A100: ~50 min for 24 ep)
 bash scripts/final_eval.sh               # metrics, MOT, writes results/
 ```
 Paths in the shell scripts assume Colab (`/content`); edit the top of each script for another machine.

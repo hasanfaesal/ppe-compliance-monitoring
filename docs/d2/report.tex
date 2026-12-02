@@ -16,8 +16,8 @@ We build and deploy a vision system that watches fixed site CCTV, finds every wo
 and a vest, tracks workers over time and raises \emph{one} alert per worker when a violation lasts 3\,s inside a marked danger zone.
 We fine-tune a one-stage CNN (YOLO11s) and a transformer detector (RT-DETR-L) on two public PPE datasets plus 113 hand-checked
 frames of real site footage, associate PPE to workers with a box-overlap rule, track with ByteTrack and smooth decisions over time.
-RT-DETR-L reaches the brief's recall targets on the held-out set (person 0.908, no\_helmet 0.912) but runs at 38\,fps on a GPU;
-YOLO11s is 0.03 below them at the same threshold, 2.2$\times$ faster and tracks better, so we deploy it. Exported to OpenVINO INT8 it loses 1.7 points of
+RT-DETR-L reaches the brief's recall targets on the held-out set (person 0.906, no\_helmet 0.903) but runs at 40\,fps on a GPU;
+YOLO11s is 0.03 below them at the same threshold but 2.1$\times$ faster on a GPU and 5$\times$ faster on a CPU, so we deploy it. Exported to OpenVINO INT8 it loses 1.7 points of
 no\_helmet recall and runs the full 1080p pipeline at \fpsMain\,fps on an 8-vCPU remote PC (\fpsTwo\,fps on 2 vCPUs), with
 \rssMain\,MB peak memory. A stress test shows Gaussian noise is the weakest condition; a denoising pre-filter recovers most of it.
 On \faMin\ minutes of unseen site footage dark hard hats caused \faRateRaw\ false alarms per hour; a zero-shot CLIP
@@ -69,23 +69,23 @@ Unseen site video (6 clips, D2) & -- & -- & 78\,min & CC BY-SA 4.0\\\bottomrule\
 
 \section{Detectors and comparison}\label{sec:det}
 Both detectors start from COCO weights with identical data, 640\,px input, batch 16, default augmentation and seed 0 on an
-NVIDIA L4 (Colab). We use an equal GPU-time budget: YOLO11s (9.4\,M parameters) for 25 epochs and RT-DETR-L (32\,M) for 12 epochs, as it is
-$\approx$3.5$\times$ slower per epoch. Test splits are never used for training or model selection.
+NVIDIA L4 (Colab). Both train for 25 epochs: YOLO11s (9.4\,M parameters) on the L4, and RT-DETR-L (32\,M) for 1 epoch on the L4 and 24 more on an
+A100 (batch 32), because it is $\approx$3.5$\times$ slower per epoch. RT-DETR-L therefore had more GPU time, which favours it slightly; all evaluation is on the same L4. Test splits are never used for training or model selection.
 \input{../tables}
 \input{../tables_op}
-Table~\ref{tab:det} and Table~\ref{tab:op} show the trade-off (Fig.~\ref{fig:tradeoff}): mAP@0.5 is similar (0.866 vs.\ 0.847),
-but RT-DETR-L has higher recall on rare classes (no\_helmet 0.887 vs.\ 0.823) because it has no NMS that suppresses
-overlapping workers, while YOLO11s is 2.2$\times$ faster. At conf 0.25 RT-DETR-L meets both acceptance targets on the combined
+Table~\ref{tab:det} and Table~\ref{tab:op} show the trade-off (Fig.~\ref{fig:tradeoff}): mAP@0.5 is similar (0.866 vs.\ 0.871),
+RT-DETR-L is better at mAP@0.5:0.95 (0.570 vs.\ 0.530) and has higher recall on rare classes (no\_helmet 0.887 vs.\ 0.823) because it has no NMS that suppresses
+overlapping workers, while YOLO11s is 2.1$\times$ faster. At conf 0.25 RT-DETR-L meets both acceptance targets on the combined
 held-out set; YOLO11s misses them by $\approx$0.03 and reaches 0.895/0.887 at conf 0.05. On the 42 site-only frames person recall
-stays at 0.67--0.74 for both: the misses are workers crouching behind pallets and formwork or overlapping each other (median
+stays at 0.67--0.72 for both: the misses are workers crouching behind pallets and formwork or overlapping each other (median
 missed height 200\,px, so they are not small), and neither a larger input nor test-time augmentation fixed this.
 \begin{figure}[t]\centering\includegraphics[width=0.8\columnwidth]{fig/tradeoff.pdf}\vspace{-2mm}
 \caption{Accuracy against GPU speed (marker size = parameters).}\label{fig:tradeoff}\end{figure}
 \begin{figure*}[t]\centering\includegraphics[width=0.85\textwidth]{fig/training.pdf}\vspace{-2mm}
-\caption{Validation mAP@0.5 per epoch and per GPU minute. Both detectors trained in parallel on one L4; RT-DETR-L epoch 1 is followed by an 11-epoch fine-tune from that checkpoint (a resume with a changed epoch count produced diverging losses). At equal GPU time RT-DETR-L reaches the same validation mAP as YOLO11s.}\label{fig:train}\end{figure*}
+\caption{Validation mAP per epoch. YOLO11s: 25 epochs on the L4. RT-DETR-L: epoch 1 on the L4, then 24 epochs on an A100 from that checkpoint (dotted line), because resuming with a changed epoch count produced diverging losses.}\label{fig:train}\end{figure*}
 \textbf{Training dynamics} (Fig.~\ref{fig:train}). YOLO11s improves steadily for all 25 epochs; RT-DETR-L reaches 0.90 validation
-mAP@0.5 after six epochs and then flattens. A 25-epoch RT-DETR-L run is in progress to confirm that the shorter schedule does not
-bias the comparison.
+mAP@0.5 within a few epochs but keeps improving at mAP@0.5:0.95 until epoch 25. An earlier 12-epoch run had test mAP@0.5 0.847 and
+mAP@0.5:0.95 0.514, so the longer schedule mainly improved box quality, not recall at the operating point (0.908/0.912 before, 0.906/0.903 now).
 
 \section{Association, tracking and violation logic}\label{sec:logic}
 \begin{figure}[t]\centering
@@ -106,8 +106,8 @@ one-to-one matching stops one helmet from ``covering'' two people, so the hidden
 not visible = no update) with hysteresis ($-0.3$/$+0.1$) removes flicker. A timer runs while the worker is violating and the
 bottom-centre of the box is inside the polygon; gaps under 0.6\,s are tolerated; at 3\,s exactly one alert is emitted; the event
 closes after 1.5\,s compliant or out of zone.
-\textbf{Results.} Table~\ref{tab:mot}: YOLO11s tracks better (MOTA \motaY, \idswY\ ID switches) than RT-DETR-L (MOTA \motaD,
-\idswD), whose extra low-confidence boxes start short tracks. IDF1 is modest (\idfoneY/\idfoneD) because workers cross behind
+\textbf{Results.} Table~\ref{tab:mot}: YOLO11s has the higher MOTA (\motaY\ vs.\ \motaD), as RT-DETR-L misses more partly hidden workers on this clip, while
+RT-DETR-L keeps identities better (\idswD\ vs.\ \idswY\ ID switches). IDF1 is modest (\idfoneY/\idfoneD) because workers cross behind
 each other in the clip; a CPU re-run of the same YOLO11s weights at 960\,px gave MOTA 0.753, IDF1 0.701 and 8 switches, so tracking
 varies by a few points between runs. An ID switch restarts the 3\,s timer rather than producing an instant duplicate alert.
 
@@ -123,7 +123,7 @@ negatives. (f) \emph{domain/label noise}: an office photo predicted no\_vest; fi
 \caption{Failure cases (a)--(f); red = missed ground truth or false prediction.}\label{fig:fail}\end{figure}
 \textbf{Chosen design.} We deploy YOLO11s. RT-DETR-L is more accurate on rare classes but far slower (CPU latency
 $\approx$\rtdetrCpu\,ms per image in PyTorch on the remote PC vs.\ \yoloCpu\,ms for YOLO11s at 640\,px), which rules it out for the
-$\ge$10\,fps laptop target, and it tracks worse. YOLO11s's 0.03 recall gap is handled by a lower no\_helmet threshold
+$\ge$10\,fps laptop target, and it has the lower MOTA on our clip. YOLO11s's 0.03 recall gap is handled by a lower no\_helmet threshold
 on the alert side, where the 3\,s rule filters the extra false positives.
 
 \section{Model optimisation}\label{sec:opt}
@@ -197,8 +197,8 @@ violations (hood, head scarf without hard hat), kept. Right: black hard hats rea
 
 \begin{table*}[t]\centering\caption{Requirements of the brief against our measurements.}\label{tab:req}
 \setlength{\tabcolsep}{4pt}\begin{tabular}{l l l c}\toprule Requirement & Target & Measured (this work) & Met?\\\midrule
-D1 person recall, held-out test & $\ge$0.90 & RT-DETR-L 0.908; YOLO11s 0.872 (0.895 at conf 0.05); site-only 0.67--0.74 & RT-DETR only\\
-D1 no\_helmet recall, held-out test & $\ge$0.85 & RT-DETR-L 0.912; YOLO11s 0.823 (0.887 at conf 0.05) & RT-DETR only\\
+D1 person recall, held-out test & $\ge$0.90 & RT-DETR-L 0.906; YOLO11s 0.872 (0.895 at conf 0.05); site-only 0.67--0.72 & RT-DETR only\\
+D1 no\_helmet recall, held-out test & $\ge$0.85 & RT-DETR-L 0.903; YOLO11s 0.823 (0.887 at conf 0.05) & RT-DETR only\\
 D1 two detector families, same GPU & yes & YOLO11s vs.\ RT-DETR-L, NVIDIA L4, seed 0 & yes\\
 D1 tracking metrics on a labelled clip & report & MOTA \motaY, IDF1 \idfoneY, \idswY\ ID switches (YOLO11s) & yes\\
 D1 one alert per worker per event, 3\,s in zone & yes & EMA + hysteresis + timer; one alert per event & yes\\

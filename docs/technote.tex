@@ -18,7 +18,7 @@
 We build a pipeline that turns raw site video into a per-worker compliance record: a fine-tuned detector finds
 \emph{person, helmet, no\_helmet, vest, no\_vest}; ByteTrack keeps worker identities; a box-overlap rule assigns PPE to
 workers; and a temporal rule raises one alert per worker per violation once it has lasted 3\,s inside a polygon danger
-zone. We fine-tune a one-stage CNN (YOLO11s) and a transformer (RT-DETR-L) on the same data with the same budget.
+zone. We fine-tune a one-stage CNN (YOLO11s) and a transformer (RT-DETR-L) on the same data for the same number of epochs.
 \resultsummary
 \end{abstract}
 
@@ -58,11 +58,11 @@ local training frame adds four 55\% tiles, which doubles the pixel size of far-a
 
 \section{Detectors and fair comparison}
 Both detectors start from COCO weights and use identical data, image size (640), batch (16), optimiser
-(Ultralytics \texttt{auto}), augmentation defaults and seed. Epochs follow an equal \emph{GPU-time} budget rather than an
-equal epoch count: YOLO11s trains for 25 epochs ($\approx$\,65\,min on the shared L4) and RT-DETR-L, which is
-$\approx$\,3.5$\times$ slower per epoch, for 12 epochs (1 + 11 epochs fine-tuned from the epoch-1 checkpoint with a
-1-epoch warm-up; mosaic off for the last 4) in $\approx$\,85\,min. Running 25 RT-DETR epochs would have needed $\approx$\,3.5\,h,
-beyond our free/student compute; this favours YOLO11s slightly and is stated as a limitation. Models: \textbf{YOLO11s} (one-stage CNN, 9.4\,M params) and
+(Ultralytics \texttt{auto}), augmentation defaults and seed. YOLO11s trains for 25 epochs ($\approx$\,65\,min on a shared L4, batch 16). RT-DETR-L also trains for 25 epochs: epoch 1 on the L4
+(batch 16), then 24 epochs on an A100 (batch 32, 1-epoch warm-up, mosaic off for the last 10) started from that checkpoint,
+because it is $\approx$\,3.5$\times$ slower per epoch and the shared L4 would have needed $\approx$\,3.5\,h. The epoch count is equal, but RT-DETR-L
+had more GPU time and a larger batch; we state this as a limitation. (An earlier 12-epoch RT-DETR-L run on the L4 reached
+mAP@0.5 0.847 and mAP@0.5:0.95 0.514; its results are kept in \texttt{results/rtdetr\_12ep}.) Models: \textbf{YOLO11s} (one-stage CNN, 9.4\,M params) and
 \textbf{RT-DETR-L} (hybrid CNN-transformer encoder, set-prediction decoder without NMS, 32\,M params).
 Evaluation uses the test splits only (never seen in training or model selection): \emph{public} (191 images),
 \emph{local} (42 site frames) and their union (\emph{combined}). Speed is measured on the same idle L4, batch 1.

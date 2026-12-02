@@ -48,26 +48,26 @@
   },
   "weights/rtdetr_l_ppe.pt": {
    "local": {
-    "mAP50": 0.7775,
-    "mAP50_95": 0.5487,
+    "mAP50": 0.7902,
+    "mAP50_95": 0.5718,
     "per_class": {
      "person": {
-      "P": 0.918,
-      "R": 0.635,
-      "AP50": 0.737,
+      "P": 0.869,
+      "R": 0.672,
+      "AP50": 0.717,
       "AP50_95": 0.482
      },
      "helmet": {
-      "P": 0.92,
-      "R": 0.785,
-      "AP50": 0.817,
-      "AP50_95": 0.593
+      "P": 0.911,
+      "R": 0.851,
+      "AP50": 0.898,
+      "AP50_95": 0.682
      },
      "vest": {
-      "P": 0.918,
+      "P": 0.91,
       "R": 0.697,
-      "AP50": 0.778,
-      "AP50_95": 0.571
+      "AP50": 0.756,
+      "AP50_95": 0.551
      }
     },
     "n_instances": {
@@ -79,14 +79,14 @@
     }
    },
    "speed_fp32": {
-    "fps_model_only": 33.9,
-    "fps_pre+inf+post": 28.7,
-    "fps_wall_incl_io": 26.8
+    "fps_model_only": 34.4,
+    "fps_pre+inf+post": 29.1,
+    "fps_wall_incl_io": 27.1
    },
    "speed_fp16": {
-    "fps_model_only": 33.9,
-    "fps_pre+inf+post": 28.7,
-    "fps_wall_incl_io": 26.8
+    "fps_model_only": 34.2,
+    "fps_pre+inf+post": 28.9,
+    "fps_wall_incl_io": 27.0
    },
    "params_M": 31.99
   }

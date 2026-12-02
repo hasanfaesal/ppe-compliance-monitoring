@@ -2,13 +2,13 @@
 \input{numbers_auto}
 \newcommand{\resultsummary}{On the combined held-out test set (233 images) YOLO11s reaches mAP@0.5 \mapYCombined{} at
 \fpsY{}\,fps on an NVIDIA L4, RT-DETR-L \mapDCombined{} at \fpsD{}\,fps. At the deployment threshold (conf 0.25) RT-DETR-L
-meets both acceptance targets (person recall 0.908, no\_helmet recall 0.912); YOLO11s misses them by 0.03 (0.872/0.823) and
+meets both acceptance targets (person recall 0.906, no\_helmet recall 0.903); YOLO11s misses them by 0.03 (0.872/0.823) and
 nearly reaches them at conf 0.05 (0.895/0.887). On the 42 site-only test frames, person recall is limited by occlusion
-(0.67--0.74). ByteTrack + our association and 3\,s zone rule give one alert per event on site footage.}
-\newcommand{\resultsdiscussion}{\textbf{Findings.} (i) Both models score almost the same mAP@0.5 (0.866 vs.\ 0.847), but
-RT-DETR-L has clearly higher recall on the rare classes (no\_helmet 0.887 vs.\ 0.823, no\_vest 0.871 vs.\ 0.799 at max-F1;
+(0.67--0.72). ByteTrack + our association and 3\,s zone rule give one alert per event on site footage.}
+\newcommand{\resultsdiscussion}{\textbf{Findings.} (i) The models score almost the same mAP@0.5 (0.866 vs.\ 0.871), RT-DETR-L is better at mAP@0.5:0.95 (0.570 vs.\ 0.530) and
+has clearly higher recall on the rare classes (no\_helmet 0.887 vs.\ 0.823, no\_vest 0.899 vs.\ 0.799 at max-F1;
 Table~\ref{tab:op}): its set-prediction decoder has no NMS step, so overlapping workers and the small head boxes next to
-them are not suppressed. (ii) YOLO11s is 2.2$\times$ faster (\fpsY{} vs.\ \fpsD{}\,fps) with 3.4$\times$ fewer parameters,
+them are not suppressed. (ii) YOLO11s is 2.1$\times$ faster (\fpsY{} vs.\ \fpsD{}\,fps) with 3.4$\times$ fewer parameters,
 which matters for the laptop-CPU target of Deliverable~2. (iii) On the \emph{local} site frames person recall is only
 \rpYLocal{} (YOLO11s) and \rpDLocal{} (RT-DETR-L); larger input (960\,px) helps YOLO11s a little (\rpLocalNineY{},
 mAP@0.5 \mapLocalNineY{}) and test-time augmentation did not help. Inspection shows the misses are not tiny workers
@@ -16,16 +16,16 @@ mAP@0.5 \mapLocalNineY{}) and test-time augmentation did not help. Inspection sh
 see Section~\ref{sec:err}. (iv) Adding the local frames barely changed the public numbers but gave the best local
 mAP@0.5:0.95 (0.533 vs.\ 0.510 for the public-only model). \textbf{Acceptance:} met by RT-DETR-L on the combined held-out
 set at conf 0.25; not met on the site-only subset by either model; YOLO11s misses by $\approx$0.03.}
-\newcommand{\motdiscussion}{YOLO11s tracks better (MOTA \motaY{}, \idswY{} ID switches) than RT-DETR-L (MOTA \motaD{},
-\idswD{} switches), whose extra low-confidence boxes create short spurious tracks. IDF1 is low for both (\idfoneY{} /
+\newcommand{\motdiscussion}{YOLO11s has the higher MOTA (\motaY{} vs.\ \motaD{}) because RT-DETR-L misses more partly hidden workers on
+this clip; RT-DETR-L keeps identities better (IDF1 \idfoneD{}, \idswD{} switches vs.\ \idswY{}). IDF1 is low for both (\idfoneY{} /
 \idfoneD{}) because the clip is dominated by workers crossing behind each other; tracking metrics are also sensitive to the
 run: the same YOLO11s weights on the CPU build gave MOTA 0.753, IDF1 0.701 and 8 switches at 960\,px. Most switches
 happen when a worker is fully hidden for more than the 50-frame buffer. Thanks to the per-track EMA and the
 ``close after 1.5\,s'' rule a switch re-starts the 3\,s timer instead of creating an instant duplicate alert; in the 118\,s
 demo the pipeline raised 1 true alert (worker with a turban, no hard hat) and 1 false alarm (black hard hat).}
 \newcommand{\choice}{\textbf{Chosen design.} We deploy \textbf{YOLO11s} (input 640--960\,px, conf 0.25) with ByteTrack,
-box-overlap association and the EMA/zone/3\,s rule. RT-DETR-L is the more accurate detector on rare classes and is the only
-one to meet both recall targets, but it is 2.2$\times$ slower on the GPU and far too slow for a laptop CPU (D2 requirement:
-$\ge$10\,fps end to end), and it tracks worse. The recall gap of YOLO11s ($\approx$0.03) is closed in D2 by a lower
+box-overlap association and the EMA/zone/3\,s rule. RT-DETR-L is the more accurate detector (mAP@0.5:0.95, rare classes) and is the only
+one to meet both recall targets, but it is 2.1$\times$ slower on the GPU and far too slow for a laptop CPU (D2 requirement:
+$\ge$10\,fps end to end), and it has the lower MOTA on our clip. The recall gap of YOLO11s ($\approx$0.03) is closed in D2 by a lower
 alert-side threshold for no\_helmet (0.05 gives 0.887) and by site-specific fine-tuning on occluded workers; the false-alarm
 cost of that is controlled by the 3\,s persistence rule.}

@@ -47,14 +47,14 @@
 \begin{tabular}{lcccccc}\toprule
 Model & mAP@.5 & R pers.\,@.25 & R no\_h.\,@.25 & GPU fps & MOTA & ID sw.\\\midrule
 YOLO11s & 0.866 & 0.872 & 0.823 & 85 & \motaY & \idswY\\
-RT-DETR-L & 0.847 & \textbf{0.908} & \textbf{0.912} & 38 & \motaD & \idswD\\\bottomrule
+RT-DETR-L & \mapDCombined & \textbf{0.906} & \textbf{0.903} & \fpsD & \motaD & \idswD\\\bottomrule
 \end{tabular}\\[3mm]
 \begin{itemize}\small
 \item RT-DETR-L meets both recall targets (no NMS $\rightarrow$ overlapping workers survive)
-\item YOLO11s: 0.03 short, 2.2$\times$ faster, tracks better $\rightarrow$ \textbf{deployed}
+\item YOLO11s: 0.03 short, 2.1$\times$ faster (5$\times$ on CPU), higher MOTA $\rightarrow$ \textbf{deployed}
 \item Site-only frames: person R $\approx$0.7 (occluded / crouching workers)
 \end{itemize}
-\note{Both detectors were trained on the same data with an equal GPU-time budget. Accuracy is close; RT-DETR has better recall on rare classes and meets both targets, YOLO is 0.03 below. But YOLO is more than twice as fast, much faster on a CPU, and gives fewer ID switches, so it is the one we deploy. On the real site frames recall is around 0.7 because many workers are hidden behind pallets. We say this honestly; it is our main open problem. (75 s)}
+\note{Both detectors were trained on the same data for 25 epochs; RT-DETR's last 24 ran on an A100 because it is 3.5 times slower per epoch. Accuracy is close, RT-DETR is a little better; RT-DETR has better recall on rare classes and meets both targets, YOLO is 0.03 below. But YOLO is more than twice as fast, much faster on a CPU, and has the higher MOTA on our clip, so it is the one we deploy. On the real site frames recall is around 0.7 because many workers are hidden behind pallets. We say this honestly; it is our main open problem. (75 s)}
 \end{frame}
 
 \begin{frame}{Error analysis}
