@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\caption{Recall (precision) at fixed confidence thresholds, imgsz 640, CPU evaluation of the same weights. Acceptance: person $R\ge0.90$, no\_helmet $R\ge0.85$.}\label{tab:op}
+\setlength{\tabcolsep}{3pt}\begin{tabular}{l l c c c}\toprule Model & Test & conf & R person & R no\_helmet\\\midrule
+YOLO11s & combined & 0.25 & 0.872 (0.87) & 0.823 (0.79)\\
+ &  & 0.05 & 0.895 (0.77) & \textbf{0.887} (0.66)\\
+ & local & 0.25 & 0.669 (0.88) & --\\
+ &  & 0.05 & 0.703 (0.69) & --\\
+\midrule
+RT-DETR-L & combined & 0.25 & \textbf{0.908} (0.78) & \textbf{0.912} (0.69)\\
+ &  & 0.05 & \textbf{0.931} (0.33) & \textbf{0.919} (0.61)\\
+ & local & 0.25 & 0.739 (0.65) & --\\
+ &  & 0.05 & 0.797 (0.16) & --\\
+\bottomrule\end{tabular}\end{table}

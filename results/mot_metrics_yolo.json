@@ -1,0 +1,13 @@
+{
+ "num_frames": 90.0,
+ "num_objects": 352.0,
+ "num_unique_objects": 10.0,
+ "mota": 0.7358,
+ "motp": 0.2112,
+ "idf1": 0.5439,
+ "num_switches": 14.0,
+ "num_false_positives": 35.0,
+ "num_misses": 44.0,
+ "recall": 0.875,
+ "precision": 0.898
+}

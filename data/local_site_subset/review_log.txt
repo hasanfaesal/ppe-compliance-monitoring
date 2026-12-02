@@ -1,0 +1,31 @@
+test_bf21_0242.2: removed 1 PPE boxes outside any person
+test_bf21_0248.8: removed 1 PPE boxes outside any person
+test_bf21_0292.8: person #93 add vest (orange hi-vis)
+test_bf21_0319.2: person #162 head -> helmet (black hard hat)
+test_bf21_0325.8: person #187 add vest (orange hi-vis)
+test_bf21_0330.2: person #198 add vest (orange hi-vis)
+train_bf13_0020.0: removed 1 PPE boxes outside any person
+train_bf13_0035.0: removed 1 PPE boxes outside any person
+train_bf13_0168.0: removed 1 PPE boxes outside any person
+train_bf21_0013.0: removed 1 PPE boxes outside any person
+train_bf21_0015.0: removed 1 PPE boxes outside any person
+train_bf21_0054.5: removed 2 PPE boxes outside any person
+train_bf21_0057.0: removed 2 PPE boxes outside any person
+train_bf21_0059.5: removed 1 PPE boxes outside any person
+train_bf21_0062.0: removed 1 PPE boxes outside any person
+train_bf21_0064.5: removed 2 PPE boxes outside any person
+train_bf21_0067.0: removed 2 PPE boxes outside any person
+train_bf21_0069.5: removed 3 PPE boxes outside any person
+train_bf21_0192.0: person #323 head -> no_helmet (turban, no hard hat)
+train_bf21_0194.0: person #324 head -> no_helmet (turban, no hard hat)
+train_bf21_0196.0: person #329 head -> no_helmet (turban, no hard hat)
+train_bf21_0198.0: person #330 head -> no_helmet (turban, no hard hat)
+train_bf21_0200.0: person #334 head -> no_helmet (turban, no hard hat)
+train_bf21_0202.0: person #336 head -> no_helmet (turban, no hard hat)
+train_bf21_0204.0: person #339 head -> no_helmet (turban, no hard hat)
+train_bf21_0206.0: person #342 head -> no_helmet (turban, no hard hat)
+train_bf21_0208.0: person #344 head -> no_helmet (turban, no hard hat)
+train_bf21_0210.0: person #346 head -> no_helmet (turban, no hard hat)
+train_bf21_0212.0: person #350 head -> no_helmet (turban, no hard hat)
+deleted person boxes (false positives / duplicates): [4, 5, 8, 29, 33, 40, 97, 200, 245, 252, 260, 261, 262, 278, 279, 280, 283, 284, 288, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 317, 318, 319, 320, 340, 343, 355, 360, 361, 362, 363, 364]
+test frames 0308.2-0330.2: no_helmet -> helmet (worker wears a BLACK hard hat; look-alike for the model)

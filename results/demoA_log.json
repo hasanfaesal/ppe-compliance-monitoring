@@ -1,0 +1,208 @@
+{
+ "stats": {
+  "frames": 749,
+  "fps_end_to_end_incl_render": 20.1,
+  "ms_per_frame": {
+   "decode": 2.08,
+   "detect": 24.78,
+   "track": 1.19,
+   "logic": 0.58
+  },
+  "fps_pipeline_no_render": 34.92
+ },
+ "alerts": [
+  {
+   "frame": 118,
+   "time_s": 3.94,
+   "track_id": 1,
+   "violation": "no_helmet",
+   "duration_s": 3.0,
+   "box": [
+    1159.4,
+    -0.0,
+    1379.2,
+    544.8
+   ]
+  }
+ ],
+ "workers": [
+  {
+   "track_id": 1,
+   "first_frame": 0,
+   "last_frame": 680,
+   "frames": 680,
+   "helmet_worn_frac": 0.029,
+   "helmet_unknown_frac": 0.022,
+   "vest_worn_frac": 1.0,
+   "vest_unknown_frac": 0.01,
+   "alerts": [
+    "no_helmet"
+   ]
+  },
+  {
+   "track_id": 2,
+   "first_frame": 0,
+   "last_frame": 675,
+   "frames": 674,
+   "helmet_worn_frac": 1.0,
+   "helmet_unknown_frac": 0.546,
+   "vest_worn_frac": 1.0,
+   "vest_unknown_frac": 0.709,
+   "alerts": []
+  },
+  {
+   "track_id": 3,
+   "first_frame": 0,
+   "last_frame": 69,
+   "frames": 33,
+   "helmet_worn_frac": 0.833,
+   "helmet_unknown_frac": 0.818,
+   "vest_worn_frac": 1.0,
+   "vest_unknown_frac": 0.97,
+   "alerts": []
+  },
+  {
+   "track_id": 6,
+   "first_frame": 18,
+   "last_frame": 275,
+   "frames": 258,
+   "helmet_worn_frac": 0.996,
+   "helmet_unknown_frac": 0.136,
+   "vest_worn_frac": 1.0,
+   "vest_unknown_frac": 0.027,
+   "alerts": []
+  },
+  {
+   "track_id": 8,
+   "first_frame": 26,
+   "last_frame": 26,
+   "frames": 1,
+   "helmet_worn_frac": 0.0,
+   "helmet_unknown_frac": 0.0,
+   "vest_worn_frac": 1.0,
+   "vest_unknown_frac": 0.0,
+   "alerts": []
+  },
+  {
+   "track_id": 9,
+   "first_frame": 27,
+   "last_frame": 28,
+   "frames": 2,
+   "helmet_worn_frac": 0.0,
+   "helmet_unknown_frac": 1.0,
+   "vest_worn_frac": 0.0,
+   "vest_unknown_frac": 1.0,
+   "alerts": []
+  },
+  {
+   "track_id": 10,
+   "first_frame": 28,
+   "last_frame": 49,
+   "frames": 9,
+   "helmet_worn_frac": 1.0,
+   "helmet_unknown_frac": 0.222,
+   "vest_worn_frac": 1.0,
+   "vest_unknown_frac": 0.111,
+   "alerts": []
+  },
+  {
+   "track_id": 12,
+   "first_frame": 161,
+   "last_frame": 161,
+   "frames": 1,
+   "helmet_worn_frac": 0.0,
+   "helmet_unknown_frac": 0.0,
+   "vest_worn_frac": 1.0,
+   "vest_unknown_frac": 0.0,
+   "alerts": []
+  },
+  {
+   "track_id": 13,
+   "first_frame": 214,
+   "last_frame": 224,
+   "frames": 10,
+   "helmet_worn_frac": 1.0,
+   "helmet_unknown_frac": 0.0,
+   "vest_worn_frac": 0.0,
+   "vest_unknown_frac": 1.0,
+   "alerts": []
+  },
+  {
+   "track_id": 14,
+   "first_frame": 257,
+   "last_frame": 343,
+   "frames": 74,
+   "helmet_worn_frac": 1.0,
+   "helmet_unknown_frac": 0.041,
+   "vest_worn_frac": 1.0,
+   "vest_unknown_frac": 0.986,
+   "alerts": []
+  },
+  {
+   "track_id": 15,
+   "first_frame": 568,
+   "last_frame": 680,
+   "frames": 113,
+   "helmet_worn_frac": 0.99,
+   "helmet_unknown_frac": 0.115,
+   "vest_worn_frac": 1.0,
+   "vest_unknown_frac": 0.434,
+   "alerts": []
+  },
+  {
+   "track_id": 17,
+   "first_frame": 688,
+   "last_frame": 692,
+   "frames": 5,
+   "helmet_worn_frac": 0.0,
+   "helmet_unknown_frac": 1.0,
+   "vest_worn_frac": 0.0,
+   "vest_unknown_frac": 1.0,
+   "alerts": []
+  },
+  {
+   "track_id": 18,
+   "first_frame": 698,
+   "last_frame": 724,
+   "frames": 27,
+   "helmet_worn_frac": 0.0,
+   "helmet_unknown_frac": 1.0,
+   "vest_worn_frac": 0.0,
+   "vest_unknown_frac": 1.0,
+   "alerts": []
+  },
+  {
+   "track_id": 19,
+   "first_frame": 701,
+   "last_frame": 721,
+   "frames": 21,
+   "helmet_worn_frac": 0.0,
+   "helmet_unknown_frac": 1.0,
+   "vest_worn_frac": 0.0,
+   "vest_unknown_frac": 1.0,
+   "alerts": []
+  },
+  {
+   "track_id": 24,
+   "first_frame": 722,
+   "last_frame": 732,
+   "frames": 11,
+   "helmet_worn_frac": 0.0,
+   "helmet_unknown_frac": 1.0,
+   "vest_worn_frac": 0.0,
+   "vest_unknown_frac": 1.0,
+   "alerts": []
+  },
+  {
+   "track_id": 35,
+   "first_frame": 731,
+   "last_frame": 748,
+   "frames": 18,
+   "helmet_worn_frac": 0.0,
+   "helmet_unknown_frac": 1.0,
+   "vest_worn_frac": 0.0,
+   "vest_unknown_frac": 1.0,
+   "alerts": []
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,hyperref,xcolor,tikz,enumitem,caption}
+\usetikzlibrary{positioning,arrows.meta}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small}
+\input{numbers}
+\title{\vspace{-1.2cm}\textbf{Real-Time PPE Compliance Monitoring --- Deliverable 1}\\[2pt]
+\large Detection, tracking and violation pipeline (AIC-304 Computer Vision CCP)}
+\author{Hasan Faisal (01-136232-017) \quad Ammar Ali (01-136232-033)\\
+\small BS(AI)-7A, Bahria University Islamabad (E-8), Fall 2026}
+\date{\small December 2026}
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+\begin{abstract}\small
+We build a pipeline that turns raw site video into a per-worker compliance record: a fine-tuned detector finds
+\emph{person, helmet, no\_helmet, vest, no\_vest}; ByteTrack keeps worker identities; a box-overlap rule assigns PPE to
+workers; and a temporal rule raises one alert per worker per violation once it has lasted 3\,s inside a polygon danger
+zone. We fine-tune a one-stage CNN (YOLO11s) and a transformer (RT-DETR-L) on the same data with the same budget.
+\resultsummary
+\end{abstract}
+
+\section{Problem and design targets}
+Fixed CCTV (1080p, 25--30\,fps, 4--8\,m high) must flag missing helmets/vests in real time on modest local hardware,
+without footage leaving site. Targets from the brief: person recall $\ge0.90$ and no\_helmet recall $\ge0.85$ on a held-out
+test set; one alert per event; robustness to small objects, occlusion, lighting and look-alike items. All runs:
+Google Colab, NVIDIA L4 (24\,GB), Python 3.13, PyTorch 2.14, Ultralytics 8.3.253, seed 0 (Table~\ref{tab:op}: CPU evaluation of the same weights).
+
+\section{Dataset}
+\textbf{Public data.} Two Roboflow datasets with the same five-class scheme, both CC\,BY\,4.0:
+(i) Roboflow-100 \emph{construction-safety} \cite{rf100} (1{,}206 images) and (ii) \emph{ppe-detection-1} v2 \cite{vg}
+(3{,}712 images, train augmented $\times3$ by its author). Class ids were mapped to
+person/helmet/no\_helmet/vest/no\_vest (the RF100 super-category id was dropped). Their own splits were kept:
+4{,}444 train / 283 val / 191 test images.
+
+\textbf{Local site subset (stand-in for self-recorded footage).} The team had no own site footage, so we used two
+publicly licensed real construction-site videos filmed from a fixed elevated position (Broadwater Farm, London,
+1920$\times$1080, 29.97\,fps, by Acabashi, CC\,BY-SA\,4.0 \cite{bf21,bf13}). This plays the role of the
+``local site footage'' in the brief. We extracted 113 frames: 71 for training/validation
+(bf21 0--236\,s and bf13) and 42 for testing (bf21 240--332\,s, a \emph{later, disjoint} time window).
+\textbf{Labelling protocol:} model-assisted pre-labels (a public-only YOLO11s at 1280 px plus 2$\times$2 tiles, and
+COCO YOLO11x at 1920 px for persons) were reviewed by hand on per-person crop sheets (365 proposals). We deleted 55 false
+person boxes (pallets, a telehandler, signs, duplicates), relabelled heads (a worker wearing a turban and no hard hat
+$\rightarrow$ no\_helmet; black hard hats $\rightarrow$ helmet), added vests for orange hi-vis coveralls
+(policy: any hi-vis garment with reflective tape counts as a vest), and dropped PPE boxes outside any person. The final
+local subset holds \localcounts. Missed persons were not re-drawn, so local recall may be slightly optimistic.
+
+\textbf{Class balance and fix.} no\_helmet is the rarest class (1{,}281 instances vs.\ 8{,}403 helmets; 14\% of images).
+We use LVIS-style \emph{repeat-factor sampling}: $r(c)=\max(1,\sqrt{t/f(c)})$ with $t=0.6$, where $f(c)$ is the fraction
+of images containing $c$; each image is repeated $\mathrm{round}(\max_c r(c))$ times. This doubles no\_helmet
+(1{,}281$\rightarrow$2{,}642, Fig.~\ref{fig:bal}). Local frames get a further $\times3$ weight (domain match) and each
+local training frame adds four 55\% tiles, which doubles the pixel size of far-away helmets.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{fig/class_balance.pdf}\vspace{-2mm}
+\caption{Training instances per class before/after repeat-factor sampling.}\label{fig:bal}\end{figure}
+
+\section{Detectors and fair comparison}
+Both detectors start from COCO weights and use identical data, image size (640), batch (16), optimiser
+(Ultralytics \texttt{auto}), augmentation defaults and seed. Epochs follow an equal \emph{GPU-time} budget rather than an
+equal epoch count: YOLO11s trains for 25 epochs ($\approx$\,65\,min on the shared L4) and RT-DETR-L, which is
+$\approx$\,3.5$\times$ slower per epoch, for 12 epochs (1 + 11 epochs fine-tuned from the epoch-1 checkpoint with a
+1-epoch warm-up; mosaic off for the last 4) in $\approx$\,85\,min. Running 25 RT-DETR epochs would have needed $\approx$\,3.5\,h,
+beyond our free/student compute; this favours YOLO11s slightly and is stated as a limitation. Models: \textbf{YOLO11s} (one-stage CNN, 9.4\,M params) and
+\textbf{RT-DETR-L} (hybrid CNN-transformer encoder, set-prediction decoder without NMS, 32\,M params).
+Evaluation uses the test splits only (never seen in training or model selection): \emph{public} (191 images),
+\emph{local} (42 site frames) and their union (\emph{combined}). Speed is measured on the same idle L4, batch 1.
+
+\input{tables}
+\input{tables_op}
+
+\resultsdiscussion
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[node distance=3mm,every node/.style={draw,rounded corners,font=\scriptsize,align=center,minimum height=6mm}]
+\node(a){decode\\1080p};\node[right=of a](b){detector\\5 classes};\node[right=of b](c){ByteTrack\\(persons)};
+\node[right=of c](d){PPE$\to$person\\association};\node[right=of d](e){EMA +\\zone + 3\,s};
+\node[below=4mm of d](f){alerts / worker\\records (JSON)};
+\draw[-Stealth](a)--(b);\draw[-Stealth](b)--(c);\draw[-Stealth](c)--(d);\draw[-Stealth](d)--(e);\draw[-Stealth](e)|-(f);
+\draw[-Stealth](b.south)|-([yshift=-2mm]d.south west);
+\end{tikzpicture}\vspace{-1mm}
+\caption{Pipeline. Stage times per 1080p frame with YOLO11s on the L4: \stagetimes.}\label{fig:pipe}\end{figure}
+
+\section{Association, tracking and violation logic}
+\textbf{PPE-to-person (box overlap).} For a PPE box $p$ and person $P$ we use containment
+$\mathrm{c}(p,P)=|p\cap P|/|p|$ (person box extended 10\% upward so a helmet may stick out), a body-band prior
+(head items: centre in the top 35\% of $P$; torso items: 15--80\%) and an axis term
+$1-|x_p-x_P|/w_P$. Score $=\mathrm{c}\cdot\mathrm{axis}\cdot\mathrm{band}\cdot\mathrm{conf}$; one head and one torso
+item per person are assigned by the Hungarian algorithm, and pairs below 0.25 are rejected.
+\emph{Overlapping workers:} a helmet inside two person boxes goes to the one whose head band it lies in and whose
+vertical axis it is closest to; one-to-one matching stops one helmet from ``covering'' two workers, so the worker behind
+stays \emph{unknown} rather than compliant.
+
+\textbf{Tracking.} ByteTrack \cite{bytetrack} on person boxes (high/low thresholds 0.35/0.10, new track 0.45, buffer 50
+frames, match 0.8). It recovers low-score boxes of partly occluded workers in the second association stage.
+
+\textbf{Violation rule.} Per track and per item an EMA of the evidence ($+1$ worn, $-1$ missing, weighted by confidence,
+$\alpha=0.25$; no observation = no update) with hysteresis (violating below $-0.3$, cleared above $+0.1$) removes
+flicker. The worker is in the zone if the bottom-centre of the box is inside the polygon. A timer counts while
+(violating $\wedge$ in zone); gaps $<0.6$\,s are tolerated; at $\ge3$\,s exactly one alert is emitted; the event closes
+after 1.5\,s compliant/out of zone, and only then can a new alert fire. ``Not visible'' never raises an alert
+(conservative; logged as unknown).
+
+\textbf{Tracking and alert results.} The 15\,s clip (Table~\ref{tab:mot}) has ground truth made with the same
+model-assisted protocol (YOLO11x+BoT-SORT at 1920 px, every 5th frame, ID fragments merged and duplicates removed by
+hand). \motdiscussion
+
+\section{Error analysis}\label{sec:err}
+Errors of YOLO11s on both test sets were matched to ground truth (IoU 0.5) and sorted by cause (Fig.~\ref{fig:fail}):
+\begin{enumerate}
+\item[(a)] \textbf{Look-alike --- black hard hat read as no\_helmet} (local test, 5 boxes; also the false alarm in the
+demo). Training data have almost only white/yellow helmets. \emph{Fix:} add dark-helmet samples, hue/value jitter, and a
+second-stage head classifier on head crops.
+\item[(b)] \textbf{Small object --- far bare head missed} ($<$0.1\% of image area). \emph{Fix:} tiled (SAHI-style) or
+higher-resolution inference in the zone, a P2 detection head, more far-field crops.
+\item[(c)] \textbf{Occlusion --- worker behind foliage/formwork missed.} \emph{Fix:} cutout/occlusion augmentation,
+keep tracks alive longer (track buffer), head-only person cue; camera placement.
+\item[(d)] \textbf{Lighting --- night street scene gives a false no\_helmet} (dark head on dark background).
+\emph{Fix:} low-light augmentation / enhancement (planned for D2 robustness).
+\item[(e)] \textbf{Look-alike/clutter --- a ``WORKERS'' road sign merged with a worker} into one mis-localised person box.
+\emph{Fix:} hard-negative mining with signage and orange objects.
+\item[(f)] \textbf{Domain and label noise --- office group photo predicted no\_vest} (public test images of non-site
+scenes, often without PPE labels). \emph{Fix:} filter non-site images, audit labels; report site-only metrics separately
+(we do, ``local'').
+\end{enumerate}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{fig/failures.jpg}\vspace{-1mm}
+\caption{Failure cases (a)--(f); red box = missed GT or false prediction.}\label{fig:fail}\end{figure}
+
+\section{Chosen design, limitations, contributions}
+\choice\par
+\textbf{Limitations.} The local subset is public footage standing in for team-recorded footage (it shows the same camera
+geometry problems but contains only one real no-helmet worker, who appears in training frames, so local no\_helmet
+recall cannot be measured); the demo video was rendered with an earlier training run of the same YOLO11s recipe (that Colab VM was lost, the weights in the repository are the re-trained ones); labels and tracking GT are model-assisted with manual review; recall is reported at the
+max-F1 confidence. \textbf{Ethics note.} The turban case shows a fairness risk: a Sikh worker legally exempt from
+helmets in the UK would be flagged; site policy, not the model, must decide such cases (D2 impact note).
+\textbf{Contributions.} Hasan Faisal: data, labelling, detector training and evaluation, error analysis.
+Ammar Ali: tracking, association, violation logic, demo and write-up. Both reviewed all results.
+
+\textbf{Links.} Code: \url{https://github.com/hasanfaesal/ppe-compliance-monitoring}.
+Weights, labelled site subset and demo video: attached to the LMS submission and the repository's Releases page.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{rf100} Roboflow 100, ``construction-safety-gsnvb'', CC BY 4.0. \url{https://universe.roboflow.com/object-detection/construction-safety-gsnvb}; mirror \url{https://huggingface.co/datasets/Francesco/construction-safety-gsnvb}.
+\bibitem{vg} vincentspace, ``ppe-detection-1'' v2, Roboflow Universe, CC BY 4.0. \url{https://universe.roboflow.com/vincentspace/ppe-detection-1-cniwr}; mirror \url{https://huggingface.co/datasets/VincentGOURBIN/ppe-detection}.
+\bibitem{bf21} Acabashi, ``Building construction Moira Close Broadwater Farm Haringey 2025 21.webm'', Wikimedia Commons, CC BY-SA 4.0.
+\bibitem{bf13} Acabashi, ``\dots Haringey 2025 13.webm'', Wikimedia Commons, CC BY-SA 4.0.
+\bibitem{bytetrack} Y. Zhang et al., ``ByteTrack: Multi-object tracking by associating every detection box,'' ECCV 2022.
+\bibitem{rtdetr} Y. Zhao et al., ``DETRs beat YOLOs on real-time object detection,'' CVPR 2024.
+\bibitem{lvis} A. Gupta et al., ``LVIS: A dataset for large vocabulary instance segmentation,'' CVPR 2019 (repeat-factor sampling).
+\end{thebibliography}
+\end{document}
