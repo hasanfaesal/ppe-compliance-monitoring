@@ -24,3 +24,4 @@ results/laptop/
 kaggle.json
 .env
 *.tmp
+data/local_site_subset/images/
